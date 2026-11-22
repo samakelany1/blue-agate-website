@@ -204,8 +204,26 @@ async function processDailyAbsences() {
 
           // A recorded club-wide closure extends the membership end date by one calendar day.
           if (isClubClosed(calendar)) {
-            endKey = addDays(endKey, 1);
-            closedCompensationDays++;
+            // Some future closure dates are compensated immediately by the admin panel.
+            // Skip those dates here so the scheduled processor cannot extend twice.
+            if (!arrayHas(member.compensatedClosureDates, key)) {
+              const beforeEndKey = endKey;
+              endKey = addDays(endKey, 1);
+              closedCompensationDays++;
+              const adjustmentRef = memberRef.collection('subscriptionAdjustments').doc(`closure_${key}`);
+              tx.set(adjustmentRef, {
+                type: 'closure',
+                days: 1,
+                reason: calendar.reason || calendar.closureType || 'إغلاق النادي',
+                closureType: calendar.closureType || 'other',
+                closureDate: key,
+                beforeEndDate: beforeEndKey,
+                afterEndDate: endKey,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                createdBy: calendar.closureCreatedBy || 'system',
+                visibleToMember: true
+              }, { merge: true });
+            }
             lastProcessed = key; processed++; continue;
           }
 
@@ -218,10 +236,14 @@ async function processDailyAbsences() {
             // Already-applied requests must never be charged a second time.
             if (!approvedLeaveAlreadyApplied) {
               let membershipDayCharged = false;
+              let baseAbsenceDaysUsed = 0;
+              let extraAbsenceDaysUsed = 0;
               if (graceRemaining > 0) {
                 graceRemaining--;
+                baseAbsenceDaysUsed = 1;
               } else if (extraGraceRemaining > 0) {
                 extraGraceRemaining--;
+                extraAbsenceDaysUsed = 1;
               } else {
                 attendanceRemaining = Math.max(0, attendanceRemaining - 1);
                 ordinaryMembershipDays++;
@@ -233,7 +255,9 @@ async function processDailyAbsences() {
               if (requestDoc) tx.update(requestDoc.ref, {
                 balanceApplied: true,
                 balanceAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
-                membershipDayCharged
+                membershipDayCharged,
+                baseAbsenceDaysUsed,
+                extraAbsenceDaysUsed
               });
             }
             approvedLeaveDays++;
@@ -260,7 +284,14 @@ async function processDailyAbsences() {
           attendanceAbsenceProcessedAt: admin.firestore.FieldValue.serverTimestamp(),
           attendancePlanVersion: 2
         };
-        if (closedCompensationDays > 0) update.endDate = timestampAtKsaEndOfDay(endKey);
+        if (closedCompensationDays > 0) {
+          update.endDate = timestampAtKsaEndOfDay(endKey);
+          update.compensatedClosureDates = admin.firestore.FieldValue.arrayUnion(...dates.filter(key => {
+            const cal = calendarSnaps[dates.indexOf(key)];
+            return cal && cal.exists && isClubClosed(cal.data()) && !arrayHas(member.compensatedClosureDates, key);
+          }));
+          update.subscriptionExtensionDaysTotal = admin.firestore.FieldValue.increment(closedCompensationDays);
+        }
         tx.set(memberRef, update, { merge: true });
         return { datesProcessed: processed, attendanceDaysRemaining: attendanceRemaining,
           graceAbsenceDaysRemaining: graceRemaining, graceAbsenceExtraDaysRemaining: extraGraceRemaining, approvedLeaveDays, ordinaryGraceDays,

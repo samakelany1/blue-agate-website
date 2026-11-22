@@ -336,7 +336,7 @@ async function applySubscriptionCycle() {
     editorMessage("حددي تاريخ البداية ومدة اشتراك صحيحة.", "error");
     return;
   }
-  const confirmed = window.confirm(`تفعيل اشتراك ${member.name || "العضوة"}؟\n\nالبداية: ${startString}\nالنهاية: ${endString}\nرصيد الحضور: 30 يومًا\nأيام السماح: 7 أيام لكل شهر اشتراك`);
+  const confirmed = window.confirm(`تفعيل اشتراك ${member.name || "العضوة"}؟\n\nالبداية: ${startString}\nالنهاية: ${endString}\nرصيد الاشتراك: 30 يومًا\nرصيد الغياب الأساسي: 7 أيام لكل دورة اشتراك`);
   if (!confirmed) return;
   const button = document.getElementById("activate-subscription-btn");
   button.disabled = true;
@@ -419,7 +419,7 @@ async function saveSubscriptionDates() {
       active: isWithinDates,
       membershipActive: isWithinDates
     }, { merge: true });
-    editorMessage("تم تحديث تاريخ بداية ونهاية الاشتراك. لم يتم تغيير أرصدة الحضور أو الغياب أو سجل الحضور والقياسات.", "success");
+    editorMessage("تم تحديث تاريخ بداية ونهاية الاشتراك. لم يتم تغيير أرصدة أيام الاشتراك أو الغياب أو سجل الستريك والقياسات.", "success");
     await loadMembers();
   } catch (error) {
     console.error(error);
@@ -515,7 +515,7 @@ async function saveClubClosure(event) {
       await batch.commit();
     }
     const extendedMembers = new Set(memberOps.filter(op => op.ref.parent && op.ref.parent.id === "members").map(op => op.ref.id)).size;
-    closureMessage(`تم تسجيل ${keys.length} يوم إغلاق وتحديث اشتراكات ${extendedMembers} مشتركة مؤهلة فورًا. سيظهر لكل مشتركة تاريخ الانتهاء قبل الإضافة وبعدها، دون تغيير رصيد أيام الحضور أو السماح.`, "success");
+    closureMessage(`تم تسجيل ${keys.length} يوم إغلاق وتحديث اشتراكات ${extendedMembers} مشتركة مؤهلة فورًا. سيظهر لكل مشتركة تاريخ الانتهاء قبل الإضافة وبعدها، دون تغيير رصيد أيام الاشتراك أو الغياب.`, "success");
     document.getElementById("closure-form").reset();
     await loadClubClosures();
   } catch (error) {
@@ -618,6 +618,64 @@ async function loadAdminMeasurements(uid) {
   }
 }
 
+
+// Global admin streak log: reads the existing per-member attendance subcollections.
+// Streak is motivational only and is never used by subscription/absence calculations.
+let globalStreakRecords = [];
+function renderGlobalStreakLog() {
+  const list = document.getElementById("global-streak-log-list");
+  if (!list) return;
+  const date = document.getElementById("global-streak-date").value;
+  const allDates = document.getElementById("global-streak-all-dates").checked;
+  const term = document.getElementById("global-streak-search").value.trim().toLocaleLowerCase("ar");
+  const filtered = globalStreakRecords.filter(record =>
+    (allDates || record.dateKey === date) &&
+    (!term || [record.memberName, record.memberEmail, record.memberPhone].filter(Boolean).join(" ").toLocaleLowerCase("ar").includes(term))
+  ).sort((a,b) => String(b.dateKey).localeCompare(String(a.dateKey)) || ((b.timestampMs || 0) - (a.timestampMs || 0)));
+  document.getElementById("global-streak-count").textContent = filtered.length;
+  document.getElementById("global-streak-members-count").textContent = new Set(filtered.map(item => item.uid)).size;
+  if (!filtered.length) {
+    list.innerHTML = '<div class="mini-empty">لا توجد تسجيلات ستريك في الفترة المحددة.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(item => {
+    const time = item.timestampMs ? new Date(item.timestampMs).toLocaleTimeString("ar-SA", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit" }) : "—";
+    return `<div class="admin-attendance-row global-streak-row"><span><strong>${escapeHtml(item.memberName || "مشتركة بدون اسم")}</strong><small>${escapeHtml(item.dateKey)} • ${escapeHtml(time)}${item.memberPhone ? " • " + escapeHtml(item.memberPhone) : ""}</small></span><span class="streak-log-tag">ستريك 🔥</span></div>`;
+  }).join("");
+}
+
+async function loadGlobalStreakLog() {
+  const list = document.getElementById("global-streak-log-list");
+  const message = document.getElementById("global-streak-log-message");
+  if (!list) return;
+  list.innerHTML = '<div class="mini-empty">جاري تحميل جميع تسجيلات الستريك...</div>';
+  if (message) message.hidden = true;
+  try {
+    // Load each member's existing subcollection; avoids requiring a new collectionGroup rule/index.
+    const members = allMembers.filter(member => member.uid && member.archived !== true);
+    const batches = [];
+    for (let i = 0; i < members.length; i += 15) batches.push(members.slice(i, i + 15));
+    const records = [];
+    for (const batch of batches) {
+      const results = await Promise.all(batch.map(async member => {
+        const snap = await firebase.firestore().collection("members").doc(member.uid).collection("attendance").get();
+        return snap.docs.map(doc => {
+          const data = doc.data();
+          const ts = data.timestamp && typeof data.timestamp.toMillis === "function" ? data.timestamp.toMillis() : (data.timestamp ? new Date(data.timestamp).getTime() : 0);
+          return { uid: member.uid, memberName: member.name || member.fullName || "مشتركة بدون اسم", memberEmail: member.email || "", memberPhone: member.phone || "", id: doc.id, dateKey: data.dateKey || doc.id, timestampMs: Number.isFinite(ts) ? ts : 0 };
+        });
+      }));
+      results.forEach(items => records.push(...items));
+    }
+    globalStreakRecords = records;
+    renderGlobalStreakLog();
+  } catch (error) {
+    console.error("Global streak log load error:", error);
+    list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الستريك. تحققي من صلاحيات قراءة سجلات الستريك للمشرف.</div>';
+    if (message) { message.textContent = error && error.code ? `رمز الخطأ: ${error.code}` : "حدث خطأ أثناء تحميل السجل."; message.className = "admin-message error"; message.hidden = false; }
+  }
+}
+
 async function loadMemberAttendance(uid) {
   const list = document.getElementById("editor-attendance-list");
   const total = document.getElementById("editor-attendance-total");
@@ -660,12 +718,12 @@ async function loadMemberAttendance(uid) {
       cursor = previousClubDay(cursor);
     }
 
-    total.textContent = `${records.length} حضور`;
+    total.textContent = `${records.length} تسجيل ستريك`;
     if (streakEl) streakEl.textContent = `الستريك الحالي: ${streak} يوم`;
     list.innerHTML = records.length ? records.map(item => `
       <div class="admin-attendance-row">
         <span>${dateKeyToArabic(item.dateKey)} ✓</span>
-        <button type="button" class="attendance-delete-btn" data-attendance-date="${item.dateKey}" aria-label="حذف حضور ${item.dateKey}">حذف الحضور</button>
+        <button type="button" class="attendance-delete-btn" data-attendance-date="${item.dateKey}" aria-label="حذف تسجيل ستريك ${item.dateKey}">حذف تسجيل الستريك</button>
       </div>
     `).join("") : '<div class="mini-empty">لا يوجد حضور مسجل.</div>';
 
@@ -674,25 +732,25 @@ async function loadMemberAttendance(uid) {
     });
   } catch (error) {
     console.error(error);
-    list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الحضور.</div>';
+    list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الستريك.</div>';
     if (streakEl) streakEl.textContent = "تعذر حساب الستريك";
   }
 }
 
 async function removeMemberAttendance(uid, dateKey, button) {
   if (!uid || !dateKey) return;
-  if (!window.confirm(`هل أنتِ متأكدة من حذف تسجيل الحضور بتاريخ ${dateKey}؟ سيُعاد احتساب الستريك بعد الحذف.`)) return;
+  if (!window.confirm(`هل أنتِ متأكدة من حذف تسجيل الستريك بتاريخ ${dateKey}؟ سيُعاد احتساب السلسلة بعد الحذف.`)) return;
   if (button) button.disabled = true;
   try {
     await firebase.firestore()
       .collection("members").doc(uid)
       .collection("attendance").doc(dateKey)
       .delete();
-    editorMessage("تم حذف تسجيل الحضور وإعادة احتساب الستريك عند تحديث السجل ✓", "success");
+    editorMessage("تم حذف تسجيل الستريك وإعادة احتساب السلسلة ✓", "success");
     await loadMemberAttendance(uid);
   } catch (error) {
     console.error("Delete member attendance error:", error);
-    editorMessage("تعذر حذف الحضور. تحققي من صلاحيات Firestore.", "error");
+    editorMessage("تعذر حذف تسجيل الستريك. تحققي من صلاحيات Firestore.", "error");
     if (button) button.disabled = false;
   }
 }
@@ -782,7 +840,7 @@ function showAdminPanel() {
   document.getElementById("admin-login-section").hidden = true;
   document.getElementById("admin-panel").hidden = false;
   document.getElementById("admin-logout").hidden = false;
-  loadMembers();
+  loadMembers().then(loadGlobalStreakLog);
   loadTrainers();
   loadClubClosures();
 }
@@ -867,6 +925,12 @@ async function initAdmin() {
     document.getElementById("members-list").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
   document.getElementById("refresh-members").addEventListener("click", loadMembers);
+  const streakDate = document.getElementById("global-streak-date");
+  if (streakDate) streakDate.value = todayInputDate();
+  document.getElementById("refresh-global-streak-log").addEventListener("click", async () => { await loadMembers(); await loadGlobalStreakLog(); });
+  document.getElementById("global-streak-date").addEventListener("change", renderGlobalStreakLog);
+  document.getElementById("global-streak-all-dates").addEventListener("change", renderGlobalStreakLog);
+  document.getElementById("global-streak-search").addEventListener("input", renderGlobalStreakLog);
   document.getElementById("member-form").addEventListener("submit", saveMember);
   document.getElementById("measurement-form").addEventListener("submit", saveMemberMeasurement);
   document.getElementById("issue-member-link-code").addEventListener("click", issueMemberLinkCode);

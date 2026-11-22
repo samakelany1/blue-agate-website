@@ -96,7 +96,7 @@
       <nav class="portal-nav" aria-label="التنقل في بوابة المشتركة">
         <button class="portal-nav-btn active" data-view="home" type="button"><span>⌂</span><strong>الرئيسية</strong></button>
         <button class="portal-nav-btn" data-view="classes" type="button"><span>📅</span><strong>الكلاسات</strong></button>
-        <button class="portal-nav-btn" data-view="attendance" type="button"><span>✓</span><strong>الحضور</strong></button>
+        <button class="portal-nav-btn" data-view="attendance" type="button"><span>✓</span><strong>ستريك</strong></button>
         <button class="portal-nav-btn" data-view="requests" type="button"><span>📝</span><strong>طلباتي</strong></button>
         <button class="portal-nav-btn" data-view="absence" type="button"><span>📊</span><strong>رصيد الغياب</strong></button>
         <button class="portal-nav-btn" data-view="measurements" type="button"><span>📏</span><strong>قياساتي</strong></button>
@@ -154,29 +154,29 @@
       </div>
 
       <div id="view-attendance" class="portal-view" hidden>
-    <section id="attendance-section" class="attendance-section" aria-label="الحضور">
+    <section id="attendance-section" class="attendance-section" aria-label="ستريك">
       <div class="attendance-card">
         <div class="attendance-head">
-          <p class="attendance-kicker">حضورك يصنع الفرق</p>
-          <h2 class="attendance-title">سجّلي حضورك اليوم 💙</h2>
-          <p class="attendance-subtitle">كل حضور يضيف لكِ يومًا في سجل التزامك، والجمعة يوم إجازة لا يقطع الـStreak.</p>
+          <p class="attendance-kicker">خطواتك الصغيرة تصنع الفرق</p>
+          <h2 class="attendance-title">سجّلي ستريكك اليوم 💙</h2>
+          <p class="attendance-subtitle">سجّلي إنجازك اليومي لتحافظي على سلسلة الستريك. هذا التسجيل تحفيزي ولا يُستخدم لإثبات الحضور أو الغياب أو التأثير على الاشتراك.</p>
         </div>
         <div class="attendance-stats">
           <div class="attendance-stat">
             <div class="streak-icon">🔥</div>
             <span id="streak-number" class="streak-number">0</span>
-            <span class="attendance-stat-label">يوم Streak</span>
+            <span class="attendance-stat-label">يوم ستريك</span>
           </div>
           <div class="attendance-stat">
             <span id="attendance-total" class="attendance-total">0</span>
-            <span class="attendance-stat-label">إجمالي أيام الحضور</span>
+            <span class="attendance-stat-label">إجمالي تسجيلات الستريك</span>
           </div>
         </div>
-        <button id="attendance-btn" class="attendance-btn" type="button">سجّلي حضوري اليوم</button>
-        <p id="attendance-today-status" class="attendance-status">لم تسجلي حضورك اليوم بعد</p>
+        <button id="attendance-btn" class="attendance-btn" type="button">سجّلي ستريك اليوم</button>
+        <p id="attendance-today-status" class="attendance-status">لم تسجّلي ستريك اليوم بعد</p>
         <div id="attendance-message" class="attendance-message" hidden></div>
         <div class="attendance-history">
-          <h3 class="attendance-history-title">آخر أيام حضورك</h3>
+          <h3 class="attendance-history-title">سجل الستريك</h3>
           <div id="attendance-list" class="attendance-list"></div>
         </div>
       </div>
@@ -196,7 +196,7 @@
           <div class="requests-grid">
             <form id="absence-request-form" class="request-card">
               <h3>طلب غياب</h3>
-              <p>يُتاح لكِ طلب غياب بحد أقصى 7 أيام خلال كل شهر من اشتراكك، ويبدأ الشهر من تاريخ تفعيل اشتراكك.</p>
+              <p>يُتاح لكِ رصيد أساسي قدره 7 أيام في كل دورة اشتراك، وقد تُضاف أيام إضافية تمنحها الإدارة.</p>
               <label for="absence-date">تاريخ الغياب</label>
               <input id="absence-date" type="date" required>
               <label for="absence-reason">سبب الغياب</label>
@@ -225,7 +225,8 @@
           <div class="tracking-card">
             <div class="tracking-stats">
               <div><span>المستهلكة</span><strong id="absence-days-used">—</strong><small>من أصل 7 أيام</small></div>
-              <div><span>المتبقية</span><strong id="absence-days-left">—</strong><small>يوم تعويض</small></div>
+              <div><span>المتبقية من الرصيد الأساسي</span><strong id="absence-days-left">—</strong><small>من أصل 7 أيام</small></div>
+              <div><span>الرصيد الإضافي</span><strong id="absence-extra-days-left">0</strong><small>أيام إضافية</small></div>
             </div>
             <div class="tracking-progress"><div id="absence-progress-bar"></div></div>
             <p id="absence-balance-note" class="tracking-note">يتم تحديث الرصيد وفق طلبات الغياب المعتمدة.</p>
@@ -331,13 +332,13 @@
   <script src="offers.js"></script>
   <script src="hours.js"></script>
   <script src="auth.js?v=20261105-link1"></script>
-  <script src="attendance.js?v=20261111-streak-reset1"></script>
+  <script src="attendance.js?v=20261122-streak-decoupled1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="profile.js?v=20261110-member-card1"></script>
   <script src="member-tracking.js?v=20261114-manual-absence-history1"></script>
   <script src="subscription-countdown.js?v=20261115-no-renewal1"></script>
   <script src="app-layout.js"></script>
-  <script src="requests-member.js?v=20261114-subscription-cycle1"></script>
+  <script src="requests-member.js?v=20261122-extra-cycle-accounting1"></script>
   <script src="requests-navigation.js"></script>
 </body>
 </html>

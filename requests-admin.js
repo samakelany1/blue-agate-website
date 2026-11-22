@@ -168,8 +168,10 @@
           let baseRemaining = storedCycle === cycleStart ? Math.max(0, Number(member.graceAbsenceDaysRemaining ?? member.absenceAllowanceDaysRemaining ?? 7)) : 7;
           let extraRemaining = Math.max(0, Number(member.graceAbsenceExtraDaysRemaining || 0));
           let membershipDayCharged = false;
-          if (baseRemaining > 0) baseRemaining--;
-          else if (extraRemaining > 0) extraRemaining--;
+          let baseAbsenceDaysUsed = 0;
+          let extraAbsenceDaysUsed = 0;
+          if (baseRemaining > 0) { baseRemaining--; baseAbsenceDaysUsed = 1; }
+          else if (extraRemaining > 0) { extraRemaining--; extraAbsenceDaysUsed = 1; }
           else { membershipDayCharged = true; }
           const memberUpdate = {
             graceAbsenceDaysRemaining: baseRemaining,
@@ -183,6 +185,8 @@
           update.balanceApplied = true;
           update.balanceAppliedAt = firebase.firestore.FieldValue.serverTimestamp();
           update.membershipDayCharged = membershipDayCharged;
+          update.baseAbsenceDaysUsed = baseAbsenceDaysUsed;
+          update.extraAbsenceDaysUsed = extraAbsenceDaysUsed;
         }
         tx.update(request.ref, update);
       });

@@ -236,10 +236,14 @@ async function processDailyAbsences() {
             // Already-applied requests must never be charged a second time.
             if (!approvedLeaveAlreadyApplied) {
               let membershipDayCharged = false;
+              let baseAbsenceDaysUsed = 0;
+              let extraAbsenceDaysUsed = 0;
               if (graceRemaining > 0) {
                 graceRemaining--;
+                baseAbsenceDaysUsed = 1;
               } else if (extraGraceRemaining > 0) {
                 extraGraceRemaining--;
+                extraAbsenceDaysUsed = 1;
               } else {
                 attendanceRemaining = Math.max(0, attendanceRemaining - 1);
                 ordinaryMembershipDays++;
@@ -251,7 +255,9 @@ async function processDailyAbsences() {
               if (requestDoc) tx.update(requestDoc.ref, {
                 balanceApplied: true,
                 balanceAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
-                membershipDayCharged
+                membershipDayCharged,
+                baseAbsenceDaysUsed,
+                extraAbsenceDaysUsed
               });
             }
             approvedLeaveDays++;

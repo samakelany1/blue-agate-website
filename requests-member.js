@@ -77,22 +77,33 @@
       memberRef.collection("subscriptionAdjustments").get()
     ]);
     const reservedRequestDates = new Set();
+    let extraUsedInCycle = 0;
     const lastProcessed = typeof member.attendanceLastProcessedDate === "string" ? member.attendanceLastProcessedDate : "";
     requestSnap.forEach(doc => {
       const item = doc.data();
+      if (item.dateKey < cycle.cycleStart || item.dateKey > cycle.cycleEnd) return;
+      if (item.status === "approved" && item.balanceApplied === true) {
+        extraUsedInCycle += Math.max(0, Number(item.extraAbsenceDaysUsed || 0));
+      }
       const active = (item.status || "pending") !== "rejected";
       const alreadyCharged = item.balanceApplied === true || (lastProcessed && item.dateKey <= lastProcessed);
-      if (active && !alreadyCharged && item.dateKey >= cycle.cycleStart && item.dateKey <= cycle.cycleEnd) reservedRequestDates.add(item.dateKey);
+      if (active && !alreadyCharged) reservedRequestDates.add(item.dateKey);
+    });
+    manualSnap.forEach(doc => {
+      const item = doc.data();
+      if (item.type === "manual-absence" && item.dateKey >= cycle.cycleStart && item.dateKey <= cycle.cycleEnd) {
+        extraUsedInCycle += Math.max(0, Number(item.extraAbsenceDaysUsed || 0));
+      }
     });
     const cycleKey = balanceCycleKey(member, cycle.startKey);
     const rawRemaining = Number(member.graceAbsenceDaysRemaining ?? member.absenceAllowanceDaysRemaining ?? TOTAL_GRACE_DAYS);
     const remaining = Number.isFinite(rawRemaining) ? Math.max(0, Math.min(TOTAL_GRACE_DAYS, rawRemaining)) : TOTAL_GRACE_DAYS;
     const extraRemaining = Math.max(0, Number(member.graceAbsenceExtraDaysRemaining || 0));
     const usedByBalance = cycleKey === cycle.cycleStart ? (TOTAL_GRACE_DAYS - remaining) : 0;
-    const allowedThisCycle = TOTAL_GRACE_DAYS + extraRemaining;
-    // The member balance includes already processed and manually entered absences.
-    // Add only pending/unprocessed request dates to reserve their days in advance.
-    return Math.min(allowedThisCycle, usedByBalance + reservedRequestDates.size);
+    const allowedThisCycle = TOTAL_GRACE_DAYS + extraRemaining + extraUsedInCycle;
+    // Base usage is reflected in the current-cycle balance; extra usage is counted from
+    // approved requests and manual records. Pending requests reserve one day in advance.
+    return Math.min(allowedThisCycle, usedByBalance + extraUsedInCycle + reservedRequestDates.size);
   }
   async function refreshCycleLimit(memberRef, member, targetKey) {
     const counter = el("absence-cycle-counter");

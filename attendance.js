@@ -1,7 +1,7 @@
-// Blue Agate - Attendance & Membership
+// Blue Agate - Streak & Membership
 // يعتمد على Firebase Auth + Firestore.
 // مدة الاشتراك وتاريخ انتهائه تُدار من لوحة الإدارة.
-// رصيد الغياب لا يمنع تسجيل الحضور؛ عند نفاده يمدد المعالج نهاية الاشتراك عن أيام الغياب الإضافية.
+// الستريك تسجيل تحفيزي اختياري فقط، ولا يمثل حضورًا فعليًا أو غيابًا ولا يؤثر على الاشتراك أو أرصدة الغياب.
 // التوقيت المعتمد: Asia/Riyadh.
 
 const TIME_ZONE = "Asia/Riyadh";
@@ -108,7 +108,7 @@ async function loadAttendance() {
     renderAttendance(dates, memberSnapshot.data());
   } catch (error) {
     console.error("Attendance load error:", error);
-    updateAttendanceMessage("تعذر تحميل سجل الحضور حاليًا.", "error");
+    updateAttendanceMessage("تعذر تحميل سجل الستريك حاليًا.", "error");
   }
 }
 
@@ -164,7 +164,7 @@ function renderAttendance(dateKeys, member = {}) {
 
   if (todayStatus) {
     if (hasToday) {
-      todayStatus.textContent = "تم تسجيل حضورك اليوم ✓";
+      todayStatus.textContent = "تم تسجيل الستريك اليوم ✓";
       todayStatus.className = "attendance-status done";
     } else if (status === "expired") {
       todayStatus.textContent = "انتهى اشتراكك. راجعي الإدارة للتجديد.";
@@ -179,7 +179,7 @@ function renderAttendance(dateKeys, member = {}) {
       todayStatus.textContent = "الاشتراك غير نشط أو بيانات تواريخه غير مكتملة.";
       todayStatus.className = "attendance-status";
     } else {
-      todayStatus.textContent = "لم تسجلي حضورك اليوم بعد";
+      todayStatus.textContent = "لم تسجّلي ستريك اليوم بعد";
       todayStatus.className = "attendance-status";
     }
   }
@@ -188,18 +188,18 @@ function renderAttendance(dateKeys, member = {}) {
   if (button) {
     button.disabled = hasToday || dayExcluded || status !== "active" || isFriday(todayKey);
 
-    if (hasToday) button.textContent = "تم تسجيل حضور اليوم ✓";
+    if (hasToday) button.textContent = "تم تسجيل الستريك اليوم ✓";
     else if (dayExcluded) button.textContent = "اليوم مسجل كغياب / استثناء";
     else if (status === "expired") button.textContent = "انتهى الاشتراك";
     else if (status === "not-started") button.textContent = "لم يبدأ الاشتراك";
     else if (status !== "active") button.textContent = "راجعي الإدارة";
     else if (isFriday(todayKey)) button.textContent = "النادي مغلق يوم الجمعة";
-    else button.textContent = "سجّلي حضوري اليوم";
+    else button.textContent = "سجّلي ستريك اليوم";
   }
 
   if (listEl) {
     if (!dateKeys.length) {
-      listEl.innerHTML = '<div class="attendance-empty">ما عندك سجل حضور حتى الآن.</div>';
+      listEl.innerHTML = '<div class="attendance-empty">ما عندك تسجيلات ستريك حتى الآن.</div>';
     } else {
       listEl.innerHTML = dateKeys.slice(0, 10).map(key => {
         const date = dateFromKey(key);
@@ -236,7 +236,7 @@ async function registerAttendance() {
 
   const todayKey = localDateKey();
   if (isFriday(todayKey)) {
-    updateAttendanceMessage("النادي مغلق يوم الجمعة، لذلك لا يوجد تسجيل حضور اليوم.", "info");
+    updateAttendanceMessage("الجمعة يوم راحة ولا يُحتسب ضمن انقطاع الستريك.", "info");
     if (button) button.disabled = true;
     return;
   }
@@ -254,7 +254,6 @@ async function registerAttendance() {
 
       const member = memberSnapshot.data();
       const status = membershipStatus(member, todayKey);
-      if (Array.isArray(member.excludedAbsenceDates) && member.excludedAbsenceDates.includes(todayKey)) throw new Error("DAY_MARKED_ABSENT");
       if (status === "inactive") throw new Error("MEMBERSHIP_INACTIVE");
       if (status === "expired") throw new Error("MEMBERSHIP_EXPIRED");
       if (status === "not-started") throw new Error("MEMBERSHIP_NOT_STARTED");
@@ -278,24 +277,23 @@ async function registerAttendance() {
       });
     });
 
-    updateAttendanceMessage("تم تسجيل حضورك بنجاح! استمري 💙", "success");
+    updateAttendanceMessage("تم تسجيل الستريك بنجاح! استمري 💙", "success");
     await loadAttendance();
   } catch (error) {
     console.error("Attendance write error:", error);
 
     const messages = {
-      ALREADY_ATTENDED: ["تم تسجيل حضورك اليوم بالفعل ✓", "success"],
-      DAY_MARKED_ABSENT: ["هذا اليوم مسجل كغياب أو استثناء من الإدارة، ولا يمكن تسجيل حضور متزامن.", "error"],
+      ALREADY_ATTENDED: ["تم تسجيل الستريك اليوم بالفعل ✓", "success"],
       MEMBERSHIP_INACTIVE: ["اشتراكك غير نشط حاليًا. راجعي الإدارة.", "error"],
       MEMBERSHIP_EXPIRED: ["انتهى اشتراكك. راجعي الإدارة للتجديد.", "error"],
       MEMBERSHIP_NOT_STARTED: ["لم يبدأ اشتراكك بعد. راجعي الإدارة إذا كان هذا غير صحيح.", "error"],
       MEMBERSHIP_DATES_MISSING: ["تواريخ اشتراكك غير مكتملة. راجعي الإدارة.", "error"],
       MEMBER_NOT_FOUND: ["لم يتم العثور على بيانات عضويتك.", "error"],
-      CLUB_CLOSED: ["النادي مغلق اليوم، ولا يمكن تسجيل الحضور.", "info"]
+      CLUB_CLOSED: ["النادي مغلق اليوم، ولا يمكن تسجيل الستريك.", "info"]
     };
 
     const [message, type] = messages[error.message] || [
-      "تعذر تسجيل الحضور. قد تكون صلاحيات قراءة تقويم النادي غير متاحة؛ راجعي الإدارة.",
+      "تعذر تسجيل الستريك. تحققي من اتصالك وصلاحيات الحساب ثم راجعي الإدارة.",
       "error"
     ];
     updateAttendanceMessage(message, type);

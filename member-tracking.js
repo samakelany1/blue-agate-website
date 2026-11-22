@@ -8,16 +8,17 @@
     const remainingValue = memberData && (memberData.graceAbsenceDaysRemaining ?? memberData.absenceAllowanceDaysRemaining);
     const remaining = Number.isFinite(Number(remainingValue)) ? Math.max(0, Math.min(TOTAL_GRACE_DAYS, Number(remainingValue))) : TOTAL_GRACE_DAYS;
     const used = TOTAL_GRACE_DAYS - remaining;
+    const extra = Math.max(0, Number(memberData && memberData.graceAbsenceExtraDaysRemaining || 0));
     const usedEl = document.getElementById("absence-days-used");
     const leftEl = document.getElementById("absence-days-left");
+    const extraEl = document.getElementById("absence-extra-days-left");
     const bar = document.getElementById("absence-progress-bar");
     const note = document.getElementById("absence-balance-note");
     if (usedEl) usedEl.textContent = `${used} / ${TOTAL_GRACE_DAYS}`;
     if (leftEl) leftEl.textContent = String(remaining);
+    if (extraEl) extraEl.textContent = String(extra);
     if (bar) bar.style.width = `${(used / TOTAL_GRACE_DAYS) * 100}%`;
-    if (note) note.textContent = remaining > 0
-      ? `استهلكتِ ${used} أيام من رصيد التعويض، ويتبقى لكِ ${remaining} ${remaining === 1 ? "يوم" : "أيام"}.`
-      : "استهلكتِ كامل رصيد أيام التعويض السبعة. بعد ذلك تُحتسب أيام الغياب وفق نظام الاشتراك.";
+    if (note) note.textContent = `الرصيد الأساسي المتبقي: ${remaining} من 7 أيام. الرصيد الإضافي المتبقي: ${extra} ${extra === 1 ? "يوم" : "أيام"}. عند نفاد الرصيدين يُخصم يوم الغياب من أيام الاشتراك.`;
   };
 
   window.loadMemberAbsenceHistory = async function (uid) {

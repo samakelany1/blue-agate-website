@@ -421,39 +421,39 @@ async function loadMemberAttendance(uid) {
       cursor = previousClubDay(cursor);
     }
 
-    total.textContent = `${records.length} حضور`;
+    total.textContent = `${records.length} تسجيل ستريك`;
     if (streakEl) streakEl.textContent = `الستريك الحالي: ${streak} يوم`;
     list.innerHTML = records.length ? records.map(item => `
       <div class="admin-attendance-row">
         <span>${dateKeyToArabic(item.dateKey)} ✓</span>
-        <button type="button" class="attendance-delete-btn" data-attendance-date="${item.dateKey}" aria-label="حذف حضور ${item.dateKey}">حذف الحضور</button>
+        <button type="button" class="attendance-delete-btn" data-attendance-date="${item.dateKey}" aria-label="حذف تسجيل ستريك ${item.dateKey}">حذف تسجيل الستريك</button>
       </div>
-    `).join("") : '<div class="mini-empty">لا يوجد حضور مسجل.</div>';
+    `).join("") : '<div class="mini-empty">لا توجد تسجيلات ستريك.</div>';
 
     list.querySelectorAll(".attendance-delete-btn").forEach(button => {
       button.addEventListener("click", () => removeMemberAttendance(uid, button.dataset.attendanceDate, button));
     });
   } catch (error) {
     console.error(error);
-    list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الحضور.</div>';
+    list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الستريك.</div>';
     if (streakEl) streakEl.textContent = "تعذر حساب الستريك";
   }
 }
 
 async function removeMemberAttendance(uid, dateKey, button) {
   if (!uid || !dateKey) return;
-  if (!window.confirm(`هل أنتِ متأكدة من حذف تسجيل الحضور بتاريخ ${dateKey}؟ سيُعاد احتساب الستريك بعد الحذف.`)) return;
+  if (!window.confirm(`هل أنتِ متأكدة من حذف تسجيل الستريك بتاريخ ${dateKey}؟ سيُعاد احتساب السلسلة بعد الحذف.`)) return;
   if (button) button.disabled = true;
   try {
     await firebase.firestore()
       .collection("members").doc(uid)
       .collection("attendance").doc(dateKey)
       .delete();
-    editorMessage("تم حذف تسجيل الحضور وإعادة احتساب الستريك عند تحديث السجل ✓", "success");
+    editorMessage("تم حذف تسجيل الستريك وإعادة احتساب السلسلة ✓", "success");
     await loadMemberAttendance(uid);
   } catch (error) {
     console.error("Delete member attendance error:", error);
-    editorMessage("تعذر حذف الحضور. تحققي من صلاحيات Firestore.", "error");
+    editorMessage("تعذر حذف تسجيل الستريك. تحققي من صلاحيات Firestore.", "error");
     if (button) button.disabled = false;
   }
 }

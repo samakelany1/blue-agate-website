@@ -66,6 +66,22 @@
         </div>
       </section>
 
+      <section class="admin-card" id="global-streak-log-card">
+        <div class="section-head">
+          <div><p class="eyebrow">DAILY STREAK ACTIVITY</p><h2>🔥 سجل الستريك</h2><p>سجل موحّد لتسجيلات جميع المشتركات، للمتابعة اليومية والتحفيز فقط.</p></div>
+          <button id="refresh-global-streak-log" class="secondary-btn dark-btn" type="button">تحديث السجل</button>
+        </div>
+        <p class="attendance-admin-hint">تنبيه: تسجيل الستريك لا يثبت الحضور الفعلي ولا يُستخدم لخصم أيام الاشتراك أو رصيد الغياب.</p>
+        <div id="global-streak-log-message" class="admin-message" hidden></div>
+        <div class="streak-log-controls">
+          <div><label for="global-streak-date">تاريخ التسجيل</label><input id="global-streak-date" type="date"></div>
+          <label class="streak-log-all-label"><input id="global-streak-all-dates" type="checkbox"> عرض كل الأيام</label>
+          <div class="streak-log-search"><label for="global-streak-search">بحث باسم المشتركة</label><input id="global-streak-search" type="search" placeholder="اكتبي اسم المشتركة"></div>
+        </div>
+        <div class="streak-log-stats"><strong id="global-streak-count">0</strong><span>تسجيل ستريك</span><strong id="global-streak-members-count">0</strong><span>مشتركة</span></div>
+        <div id="global-streak-log-list" class="mini-attendance-list"><div class="mini-empty">جاري تحميل سجل الستريك...</div></div>
+      </section>
+
       <section class="admin-card admin-requests-card">
         <div class="section-head">
           <div>
@@ -88,7 +104,7 @@
 
 
       <section class="admin-card maintenance-card">
-        <div class="section-head"><div><p class="eyebrow">CLUB CLOSURES & COMPENSATION</p><h2>إدارة الصيانة والإغلاقات</h2><p>أضيفي أيام الإغلاق؛ يمدد النظام نهاية الاشتراك يومًا عن كل يوم إغلاق مؤهل، دون تغيير رصيد الحضور أو السماح.</p></div></div>
+        <div class="section-head"><div><p class="eyebrow">CLUB CLOSURES & COMPENSATION</p><h2>إدارة الصيانة والإغلاقات</h2><p>أضيفي أيام الإغلاق؛ يمدد النظام نهاية الاشتراك يومًا عن كل يوم إغلاق مؤهل، دون تغيير رصيد أيام الاشتراك أو الغياب.</p></div></div>
         <div id="closure-message" class="admin-message" hidden></div>
         <form id="closure-form" class="member-form two-column-form">
           <div><label for="closure-start">من تاريخ</label><input id="closure-start" type="date" required></div>
@@ -362,24 +378,24 @@
         </section>
 
         <section class="admin-manual-absence-box">
-          <div class="section-head"><div><p class="eyebrow">MANUAL ABSENCE CONTROL</p><h3>إضافة يوم غياب يدوي</h3><p>سجّلي اليوم يدويًا عند الحاجة؛ يُخصم من أيام الاشتراك. رصيد الغياب السبعة أيام مخصص لطلبات الغياب المعتمدة فقط.</p></div></div>
+          <div class="section-head"><div><p class="eyebrow">MANUAL ABSENCE CONTROL</p><h3>إضافة يوم غياب يدوي</h3><p>سجّلي اليوم يدويًا عند الحاجة؛ يُستهلك رصيد الغياب المتاح أولًا، ثم يُخصم من أيام الاشتراك عند نفاد الرصيد.</p></div></div>
           <div id="admin-manual-absence-balance" class="admin-message">اختاري مشتركة لعرض رصيدها.</div>
           <div id="admin-manual-absence-message" class="admin-message" hidden></div>
           <form id="admin-manual-absence-form" class="member-form two-column-form">
             <div><label for="admin-manual-absence-date">تاريخ الغياب</label><input id="admin-manual-absence-date" type="date" required></div>
             <div><label for="admin-manual-absence-reason">سبب / ملاحظة</label><input id="admin-manual-absence-reason" type="text" maxlength="240" required placeholder="مثال: غياب مسجل من الإدارة"></div>
-            <div class="full-width"><button class="primary-btn" type="submit">تسجيل اليوم وخصمه من الاشتراك</button></div>
+            <div class="full-width"><button class="primary-btn" type="submit">تسجيل يوم الغياب</button></div>
           </form>
           <div class="measurement-admin-list-wrap"><h4>سجل الأيام المسجلة يدويًا من الإدارة</h4><div id="admin-manual-absence-list" class="mini-attendance-list"><div class="mini-empty">اختاري مشتركة لعرض السجل.</div></div></div>
         </section>
 
         <div class="attendance-box">
           <div>
-            <strong>🔥 التحكم بالستريك وسجل الحضور</strong>
-            <span id="editor-attendance-total">0 حضور</span>
+            <strong>🔥 إدارة الستريك وسجل التسجيلات</strong>
+            <span id="editor-attendance-total">0 تسجيل</span>
             <span id="editor-attendance-streak" class="admin-streak-preview">الستريك الحالي: —</span>
           </div>
-          <p class="attendance-admin-hint">يمكنك حذف أي تسجيل حضور غير صحيح. يُعاد احتساب الستريك تلقائيًا وفق أيام الحضور المسجلة، مع استثناء يوم الجمعة.</p>
+          <p class="attendance-admin-hint">هذا السجل تحفيزي فقط ولا يمثل حضورًا فعليًا أو غيابًا، ولا يؤثر على الاشتراك أو رصيد الغياب. يمكنك حذف تسجيل ستريك غير صحيح، ويُعاد احتساب السلسلة تلقائيًا مع استثناء يوم الجمعة.</p>
           <div id="editor-attendance-list" class="mini-attendance-list"></div>
         </div>
       </section>
@@ -390,9 +406,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="admin.js?v=20261115-subscription-dates-no-renewal1"></script>
-  <script src="admin-absence-days.js?v=20261114-1"></script>
-  <script src="admin-member-controls.js?v=20261119-1"></script>
+  <script src="admin.js?v=20261122-unified-policy1"></script>
+  <script src="admin-absence-days.js?v=20261122-manual-absence-balance1"></script>
+  <script src="admin-member-controls.js?v=20261122-full-policy1"></script>
   <script src="requests-admin.js?v=20261105-link1"></script>
   <script src="content-admin.js?v=20261108-1"></script>\n  <script src="admin-enhancements.js?v=20261110-1"></script>
 </body>

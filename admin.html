@@ -53,7 +53,21 @@
         <div class="op-head"><div><p class="eyebrow">OPERATIONS MANAGEMENT</p><h2>خطة التشغيل</h2><p>إدارة خطة النادي والمهام ومراجعة الإنجاز. هذا القسم مستقل عن الاشتراكات والغياب والستريك.</p></div><div class="op-actions op-no-print"><button id="op-admin-refresh" type="button" class="secondary-btn dark-btn">تحديث</button><button id="op-export-csv" type="button" class="secondary-btn dark-btn">تصدير Excel (CSV)</button><button id="op-print" type="button" class="secondary-btn dark-btn">طباعة / PDF</button></div></div>
         <div id="op-admin-message" class="admin-message" hidden></div>
         <div class="op-stats"><div class="op-stat">إجمالي المهام<b id="op-stat-total">0</b></div><div class="op-stat">معتمدة<b id="op-stat-done">0</b></div><div class="op-stat">بانتظار المراجعة<b id="op-stat-review">0</b></div><div class="op-stat">متأخرة<b id="op-stat-late">0</b></div></div>
-        <form id="op-task-form" class="admin-card op-no-print"><h3 id="op-form-title">إضافة مهمة</h3><div class="op-form-grid">
+        <section class="op-plan-manager op-no-print">
+          <h3>إدارة الخطط الشهرية</h3>
+          <p>أنشئي خطة مستقلة لكل شهر، ثم أضيفي المهام داخل الخطة. تبقى الخطط السابقة محفوظة ويمكن الرجوع إليها.</p>
+          <form id="op-plan-form" class="op-form-grid">
+            <h4 id="op-plan-form-title" class="wide">إنشاء خطة شهرية</h4>
+            <label>شهر الخطة<input name="month" type="month" required></label>
+            <label>اسم الخطة<input name="title" required maxlength="120" placeholder="خطة التشغيل - ديسمبر 2026"></label>
+            <label>حالة الخطة<select name="status"><option value="active">نشطة</option><option value="draft">مسودة</option><option value="archived">مؤرشفة</option></select></label>
+            <label class="wide">وصف وأهداف الخطة<textarea name="description" rows="2" placeholder="الأهداف الرئيسية وأولويات الشهر..."></textarea></label>
+            <div class="op-actions wide"><button class="primary-btn" type="submit">حفظ الخطة</button><button id="op-plan-reset" class="secondary-btn dark-btn" type="button">خطة جديدة</button></div>
+          </form>
+          <div id="op-plan-list" class="op-plan-list"></div>
+        </section>
+        <form id="op-task-form" class="admin-card op-no-print"><h3 id="op-form-title">إضافة مهمة داخل الخطة</h3><div class="op-form-grid">
+          <label>الخطة الشهرية<select name="planId" id="op-plan-select" required><option value="">أنشئي خطة أولًا</option></select></label>
           <label>اسم المهمة<input name="title" required maxlength="160"></label><label>القسم<select name="department"><option>الإدارة</option><option>الاستقبال</option><option>التدريب</option><option>المسبح</option><option>النظافة والصيانة</option><option>التسويق</option><option>أخرى</option></select></label>
           <label>نوع المهمة<select name="type"><option value="daily">يومية</option><option value="weekly">أسبوعية</option><option value="monthly">شهرية</option><option value="urgent">طارئة</option><option value="development">تطويرية</option></select></label><label>الأولوية<select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></label>
           <label>تاريخ البداية<input name="startDate" type="date" value="2026-12-01"></label><label>تاريخ الاستحقاق<input name="dueDate" type="date" required></label><label>التكرار<select name="repeat"><option value="none">بدون تكرار</option><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select></label><label>النتيجة المطلوبة<input name="expectedResult" maxlength="300"></label>
@@ -428,6 +442,6 @@
   <script src="admin-member-controls.js?v=20261122-full-policy1"></script>
   <script src="requests-admin.js?v=20261105-link1"></script>
   <script src="content-admin.js?v=20261108-1"></script>\n  <script src="admin-enhancements.js?v=20261110-1"></script>
-  <script src="operations-admin.js?v=20261201-1"></script>
+  <script src="operations-admin.js?v=20261201-2"></script>
 </body>
 </html>

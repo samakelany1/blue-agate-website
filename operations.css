@@ -2,3 +2,4 @@
 @media print{.op-no-print,#admin-login-section,.admin-topbar{display:none!important}.op-task{break-inside:avoid}}
 
 .op-notice{display:block;padding:8px 10px;margin:5px 0;background:#f2f6f0;border-radius:8px}
+.op-plan-manager{border:1px solid #dce5dc;border-radius:14px;padding:16px;margin:16px 0;background:#fbfcfa}.op-plan-manager>p{color:#657267}.op-plan-list{display:grid;gap:9px;margin-top:12px}.op-plan-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px;border:1px solid #e1e8e1;border-radius:12px;background:#fff}.op-plan-row small{display:block;color:#657267;margin-top:4px}.op-plan-row p{margin:6px 0 0}.op-plan-row button{border:1px solid #b8c8b8;background:#f6f8f5;padding:8px 11px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}#op-plan-form{margin-top:12px}

@@ -258,5 +258,40 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    // Operations module: isolated from member subscriptions, absences and streaks.
+    function activeTrainer() { return isTrainer(); }
+    function assignedToTask(taskId) {
+      return activeTrainer()
+        && exists(/databases/$(database)/documents/operationTasks/$(taskId))
+        && get(/databases/$(database)/documents/operationTasks/$(taskId)).data.assigneeUids is list
+        && get(/databases/$(database)/documents/operationTasks/$(taskId)).data.assigneeUids.hasAny([request.auth.uid]);
+    }
+    match /operationPlans/{planId} { allow read: if isAdmin() || activeTrainer(); allow create, update, delete: if isAdmin(); }
+    match /operationTasks/{taskId} {
+      allow read: if isAdmin() || activeTrainer();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (assignedToTask(taskId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['received','in_progress','pending_review']
+        && request.resource.data.updatedAt == request.time);
+    }
+    match /operationTaskEvents/{eventId} {
+      allow read: if isAdmin() || (activeTrainer() && resource.data.taskId is string && assignedToTask(resource.data.taskId));
+      allow create: if isAdmin() || (activeTrainer()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.taskId is string
+        && assignedToTask(request.resource.data.taskId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['taskId','action','note','fileUrl','actorUid','actorName','createdAt']));
+      allow update, delete: if false;
+    }
+    match /operationNotifications/{notificationId} {
+      allow read: if isAdmin() || (activeTrainer() && resource.data.recipientUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+    match /operationSettings/{settingId} { allow read: if isAdmin() || activeTrainer(); allow write: if isAdmin(); }
+    match /operationEvaluations/{evaluationId} { allow read, write: if isAdmin(); }
+
   }
 }

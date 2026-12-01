@@ -25,5 +25,20 @@ service firebase.storage {
       allow update: if isAdmin();
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }
+
+    match /operations/{taskId}/{trainerUid}/{fileName} {
+      function assignedTrainer() {
+        return signedIn()
+          && firestore.exists(/databases/(default)/documents/operationTasks/$(taskId))
+          && firestore.get(/databases/(default)/documents/operationTasks/$(taskId)).data.assigneeUids.hasAny([request.auth.uid])
+          && request.auth.uid == trainerUid;
+      }
+      allow create: if (isAdmin() || assignedTrainer())
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      allow read: if isAdmin() || assignedTrainer();
+      allow update, delete: if isAdmin();
+    }
+
   }
 }

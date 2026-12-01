@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="requests.css">
   <link rel="stylesheet" href="tracking.css">
   <link rel="stylesheet" href="content-admin.css">
+  <link rel="stylesheet" href="operations.css">
 </head>
 <body>
   <header class="admin-topbar">
@@ -46,6 +47,21 @@
           <p>من هنا تديرين بيانات المشتركات والاشتراكات.</p>
         </div>
       </div>
+
+
+      <section id="operations-admin-panel" class="admin-card operations-panel" hidden>
+        <div class="op-head"><div><p class="eyebrow">OPERATIONS MANAGEMENT</p><h2>خطة التشغيل</h2><p>إدارة خطة النادي والمهام ومراجعة الإنجاز. هذا القسم مستقل عن الاشتراكات والغياب والستريك.</p></div><div class="op-actions op-no-print"><button id="op-admin-refresh" type="button" class="secondary-btn dark-btn">تحديث</button><button id="op-export-csv" type="button" class="secondary-btn dark-btn">تصدير Excel (CSV)</button><button id="op-print" type="button" class="secondary-btn dark-btn">طباعة / PDF</button></div></div>
+        <div id="op-admin-message" class="admin-message" hidden></div>
+        <div class="op-stats"><div class="op-stat">إجمالي المهام<b id="op-stat-total">0</b></div><div class="op-stat">معتمدة<b id="op-stat-done">0</b></div><div class="op-stat">بانتظار المراجعة<b id="op-stat-review">0</b></div><div class="op-stat">متأخرة<b id="op-stat-late">0</b></div></div>
+        <form id="op-task-form" class="admin-card op-no-print"><h3 id="op-form-title">إضافة مهمة</h3><div class="op-form-grid">
+          <label>اسم المهمة<input name="title" required maxlength="160"></label><label>القسم<select name="department"><option>الإدارة</option><option>الاستقبال</option><option>التدريب</option><option>المسبح</option><option>النظافة والصيانة</option><option>التسويق</option><option>أخرى</option></select></label>
+          <label>نوع المهمة<select name="type"><option value="daily">يومية</option><option value="weekly">أسبوعية</option><option value="monthly">شهرية</option><option value="urgent">طارئة</option><option value="development">تطويرية</option></select></label><label>الأولوية<select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></label>
+          <label>تاريخ البداية<input name="startDate" type="date" value="2026-12-01"></label><label>تاريخ الاستحقاق<input name="dueDate" type="date" required></label><label>التكرار<select name="repeat"><option value="none">بدون تكرار</option><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select></label><label>النتيجة المطلوبة<input name="expectedResult" maxlength="300"></label>
+          <label class="wide">الوصف<textarea name="description" rows="2"></textarea></label><div class="wide"><b>المسؤولات عن المهمة</b><div id="op-assignees" class="op-assignees">جاري تحميل الموظفات...</div></div>
+        </div><div class="op-actions"><button class="primary-btn" type="submit">حفظ المهمة</button><button id="op-task-reset" class="secondary-btn dark-btn" type="button">إلغاء / مهمة جديدة</button></div></form>
+        <div class="op-controls op-no-print"><label>بحث<input id="op-admin-search" type="search" placeholder="اسم المهمة أو القسم أو الموظفة"></label><label>الحالة<select id="op-admin-status-filter"><option value="">كل الحالات</option><option value="new">جديدة</option><option value="received">تم الاستلام</option><option value="in_progress">قيد التنفيذ</option><option value="pending_review">بانتظار المراجعة</option><option value="needs_changes">تحتاج تعديل</option><option value="completed">مكتملة ومعتمدة</option></select></label></div>
+        <div id="op-admin-task-list"><p class="op-empty">جاري تحميل المهام...</p></div>
+      </section>
 
       <section id="content-management-panel" class="admin-card" hidden>
         <div class="section-head"><div><p class="eyebrow">CLUB CONTENT MANAGEMENT</p><h2>إدارة محتوى الموقع</h2><p>أضيفي وعدّلي واحذفي المحتوى الذي يظهر للمشتركات والزائرات.</p></div></div>
@@ -405,11 +421,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="admin.js?v=20261122-unified-policy1"></script>
   <script src="admin-absence-days.js?v=20261122-manual-absence-balance1"></script>
   <script src="admin-member-controls.js?v=20261122-full-policy1"></script>
   <script src="requests-admin.js?v=20261105-link1"></script>
   <script src="content-admin.js?v=20261108-1"></script>\n  <script src="admin-enhancements.js?v=20261110-1"></script>
+  <script src="operations-admin.js?v=20261201-1"></script>
 </body>
 </html>

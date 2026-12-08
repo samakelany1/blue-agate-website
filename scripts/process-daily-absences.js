@@ -168,9 +168,26 @@ async function processDailyAbsences() {
         for (const key of dates) {
           calendarSnaps.push(await tx.get(db.collection('clubCalendar').doc(key)));
         }
+        // Re-read request documents inside the transaction. This prevents a race
+        // with the admin approval screen and makes balanceApplied a true idempotency guard.
+        const freshRequestsByDate = new Map();
+        const requestReads = [];
+        for (const key of dates) {
+          for (const requestDoc of (absenceRequestsByDate.get(key) || [])) {
+            requestReads.push({ key, doc: requestDoc, promise: tx.get(requestDoc.ref) });
+          }
+        }
+        const requestReadResults = await Promise.all(requestReads.map(item => item.promise));
+        requestReadResults.forEach((snap, index) => {
+          const item = requestReads[index];
+          if (!snap.exists) return;
+          if (!freshRequestsByDate.has(item.key)) freshRequestsByDate.set(item.key, []);
+          freshRequestsByDate.get(item.key).push({ id: item.doc.id, ref: item.doc.ref, ...snap.data() });
+        });
 
         let lastProcessed = last;
         let closedCompensationDays = 0;
+        let absenceCompensationDays = 0;
         let approvedLeaveDays = 0;
         let ordinaryGraceDays = 0; // kept in logs for compatibility; ordinary days no longer consume grace
         let ordinaryMembershipDays = 0;
@@ -180,7 +197,7 @@ async function processDailyAbsences() {
           const key = dates[i];
           if (key < startKey) { lastProcessed = key; processed++; continue; }
           if (key > endKey) break;
-          const dateRequests = absenceRequestsByDate.get(key) || [];
+          const dateRequests = freshRequestsByDate.get(key) || [];
           const pendingLeave = dateRequests.some(request => (request.status || 'pending') === 'pending');
           // Do not advance past a pending request: administration must decide first.
           // This prevents a pending day from being charged as an ordinary subscription day.
@@ -249,16 +266,29 @@ async function processDailyAbsences() {
                 ordinaryMembershipDays++;
                 membershipDayCharged = true;
               }
-              const requestDoc = absenceRequestsSnapshot.docs.find(doc => {
-                const d = doc.data(); return d.dateKey === key && d.status === 'approved';
-              });
-              if (requestDoc) tx.update(requestDoc.ref, {
-                balanceApplied: true,
-                balanceAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
-                membershipDayCharged,
-                baseAbsenceDaysUsed,
-                extraAbsenceDaysUsed
-              });
+              const requestDoc = dateRequests.find(request => request.status === 'approved');
+              if (requestDoc) {
+                if (!membershipDayCharged) {
+                  const beforeEndKey = endKey;
+                  endKey = addDays(endKey, 1);
+                  absenceCompensationDays++;
+                  const adjustmentRef = memberRef.collection('subscriptionAdjustments').doc(`absence_${key}`);
+                  tx.set(adjustmentRef, {
+                    type: 'absence', days: 1, dateKey: key,
+                    reason: 'تعويض يوم غياب معتمد من رصيد الغياب',
+                    beforeEndDate: beforeEndKey, afterEndDate: endKey,
+                    requestId: requestDoc.id, visibleToMember: true,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(), createdBy: 'system'
+                  }, { merge: true });
+                }
+                tx.update(requestDoc.ref, {
+                  balanceApplied: true,
+                  balanceAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
+                  membershipDayCharged,
+                  baseAbsenceDaysUsed,
+                  extraAbsenceDaysUsed
+                });
+              }
             }
             approvedLeaveDays++;
           } else {
@@ -284,18 +314,18 @@ async function processDailyAbsences() {
           attendanceAbsenceProcessedAt: admin.firestore.FieldValue.serverTimestamp(),
           attendancePlanVersion: 2
         };
-        if (closedCompensationDays > 0) {
+        if (closedCompensationDays > 0 || absenceCompensationDays > 0) {
           update.endDate = timestampAtKsaEndOfDay(endKey);
           update.compensatedClosureDates = admin.firestore.FieldValue.arrayUnion(...dates.filter(key => {
             const cal = calendarSnaps[dates.indexOf(key)];
             return cal && cal.exists && isClubClosed(cal.data()) && !arrayHas(member.compensatedClosureDates, key);
           }));
-          update.subscriptionExtensionDaysTotal = admin.firestore.FieldValue.increment(closedCompensationDays);
+          update.subscriptionExtensionDaysTotal = admin.firestore.FieldValue.increment(closedCompensationDays + absenceCompensationDays);
         }
         tx.set(memberRef, update, { merge: true });
         return { datesProcessed: processed, attendanceDaysRemaining: attendanceRemaining,
           graceAbsenceDaysRemaining: graceRemaining, graceAbsenceExtraDaysRemaining: extraGraceRemaining, approvedLeaveDays, ordinaryGraceDays,
-          ordinaryMembershipDays, closedCompensationDays, endDateKey: endKey };
+          ordinaryMembershipDays, closedCompensationDays, absenceCompensationDays, endDateKey: endKey };
       });
 
       if (result) {

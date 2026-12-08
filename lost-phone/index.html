@@ -17,7 +17,7 @@
 .home{padding:40px 18px 28px;background:linear-gradient(#0b1c2bd9,#071522eF)}.greeting{text-align:center;margin:10px 0 28px}.greeting b{font-size:20px}.greeting p{font-size:12px;color:#bad0df;margin:8px}.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:23px 10px}.app{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font:inherit;font-size:12px}.app .ico{width:55px;height:55px;border-radius:16px;display:grid;place-items:center;font-size:26px;box-shadow:0 7px 16px #0005}.wa{background:#168c70}.files{background:#3979b9}.notes{background:#d7b64c;color:#17202a}.calc{background:#596574}.photos{background:linear-gradient(135deg,#f7b35b,#cf648a,#547acb)}.calendar{background:#f1f3f5;color:#d44b4b}.settings{background:#536574}.dock{position:absolute;bottom:14px;left:20px;right:20px;border-radius:22px;background:#ffffff18;backdrop-filter:blur(10px);padding:13px;display:flex;justify-content:space-around}
 .appview{background:#f5f7fa;color:#18232d}.apphead{height:57px;background:#fff;border-bottom:1px solid #e5e9ee;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold}.back{border:0;background:none;color:#1976a5;font-size:14px;cursor:pointer}.content{height:calc(100% - 57px);overflow:auto;padding:14px}.wahead{background:#075e54;color:#fff}.chatlist{display:grid;gap:2px}.chatrow{background:#fff;color:#18232d;border:0;text-align:right;padding:15px 12px;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;border-bottom:1px solid #edf0f2}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#d7e9e5;color:#176b59;font-weight:bold;flex:none}.chatmeta{flex:1;min-width:0}.chatmeta b{display:block;font-size:14px}.chatmeta small{display:block;color:#77838d;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat{height:100%;display:flex;flex-direction:column;background:#e9e3d9}.messages{flex:1;overflow:auto;padding:13px 10px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(#e8e1d7dd,#e8e1d7dd),repeating-linear-gradient(45deg,#d9d1c6 0 2px,transparent 2px 8px)}.msg{max-width:88%;background:#fff;color:#25313a;padding:9px 11px;border-radius:12px 12px 12px 3px;box-shadow:0 1px 1px #0001;font-size:13px;line-height:1.65;align-self:flex-start}.msg.me{align-self:flex-end;background:#d8f7c8;border-radius:12px 12px 3px 12px}.sender{font-size:11px;font-weight:bold;color:#16705e;display:block;margin-bottom:3px}.stamp{font-size:9px;color:#89918f;text-align:left;margin-top:3px}.filelist{display:grid;gap:9px}.fileitem{background:#fff;border:1px solid #e7ebef;border-radius:12px;padding:13px;display:flex;align-items:center;gap:12px;color:#1e2a34;text-align:right;cursor:pointer}.fileicon{font-size:25px}.fileitem small{display:block;color:#7d8993;margin-top:4px}.tag{font-size:10px;color:#a33434;background:#fff0f0;padding:4px 7px;border-radius:6px;margin-right:auto}.doc{background:white;border-radius:12px;padding:18px;color:#26333e;line-height:1.9;min-height:230px}.doc h3{margin:0 0 10px;color:#153e59}.doc .warning{background:#fff4df;border-right:3px solid #d69b35;padding:10px;font-size:12px}.secretbtn{background:#123b58;color:white;border:0;padding:12px 18px;border-radius:10px;margin-top:15px;cursor:pointer;width:100%}.toast{position:absolute;z-index:9;bottom:25px;left:18px;right:18px;background:#101e2b;color:#fff;border:1px solid #527087;padding:12px;border-radius:12px;text-align:center;font-size:12px;display:none}
 .notification{position:absolute;z-index:10;top:48px;left:12px;right:12px;display:none;background:#f7f9fc;color:#17232d;border-radius:15px;padding:13px;box-shadow:0 8px 25px #0008;cursor:pointer;animation:notifyIn .4s ease;text-align:right}
-.notification.show{display:block}
+.notification.show{display:block !important;visibility:visible !important;opacity:1 !important}
 .notification-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;color:#667784}
 .notification b{display:block;margin-bottom:5px;font-size:13px}
 .notification p{margin:0;font-size:13px}
@@ -73,17 +73,57 @@
 const views=[...document.querySelectorAll('.view')];
 function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));}
 let notificationTimer;
+let notificationAudioContext;
+function prepareNotificationAudio(){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+    if (notificationAudioContext.state === 'suspended') notificationAudioContext.resume();
+  } catch (e) { /* بعض المتصفحات قد تمنع الصوت؛ يبقى الإشعار مرئيًا */ }
+}
+function playNotificationSound(){
+  if (!notificationAudioContext || notificationAudioContext.state !== 'running') return;
+  const ctx = notificationAudioContext;
+  const now = ctx.currentTime;
+  // نغمتان قصيرتان وناعمتان تشبهان تنبيه الرسائل، دون ملف صوت خارجي.
+  [880, 1175].forEach((frequency, index) => {
+    const start = now + index * 0.16;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.2);
+  });
+}
 function unlockPhone(){
+  prepareNotificationAudio();
   show('home');
+  const notification=document.getElementById('notification');
+  if(!notification) return;
+  notification.classList.remove('show');
+  notification.style.display='none';
   clearTimeout(notificationTimer);
-  notificationTimer=setTimeout(()=>{
-    const notification=document.getElementById('notification');
-    if(notification) notification.classList.add('show');
+  notificationTimer=window.setTimeout(()=>{
+    notification.style.display='block';
+    notification.classList.add('show');
+    notification.setAttribute('aria-hidden','false');
+    playNotificationSound();
   },2000);
 }
 function openNotification(){
   const notification=document.getElementById('notification');
-  if(notification) notification.classList.remove('show');
+  if(notification){
+    notification.classList.remove('show');
+    notification.style.display='none';
+    notification.setAttribute('aria-hidden','true');
+  }
   openChat('staff');
 }
 function openChat(id){show('chat-'+id)}

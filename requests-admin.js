@@ -31,6 +31,14 @@
     first.setUTCDate(Math.min(day, lastDay));
     return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(first.getUTCDate()).padStart(2, "0")}`;
   }
+  function addDaysToKey(key, count = 1) {
+    const date = new Date(`${key}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + count);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+  }
+  function timestampAtKsaEndOfDay(key) {
+    return firebase.firestore.Timestamp.fromDate(new Date(`${key}T20:59:59.999Z`));
+  }
   function cycleStartForDate(startKey, targetKey) {
     if (!startKey || !targetKey || targetKey < startKey) return null;
     const [sy, sm] = startKey.split("-").map(Number), [ty, tm] = targetKey.split("-").map(Number);
@@ -159,6 +167,9 @@
           if (requestDate.getUTCDay() === 5) throw new Error("FRIDAY_CLOSED");
           const calendarRef = db.collection("clubCalendar").doc(requestData.dateKey);
           const calendarSnap = await tx.get(calendarRef);
+          const absenceAdjustmentRef = memberRef.collection("subscriptionAdjustments").doc(`absence_${requestData.dateKey}`);
+          const absenceAdjustmentSnap = await tx.get(absenceAdjustmentRef);
+          if (absenceAdjustmentSnap.exists) throw new Error("ABSENCE_ADJUSTMENT_EXISTS");
           const calendar = calendarSnap.exists ? calendarSnap.data() : {};
           if (calendar.closed === true || calendar.type === "closed") throw new Error("CLUB_CLOSED");
           const startKey = ksaDateKey(member.startDate);
@@ -180,7 +191,27 @@
             graceAbsenceDaysConsumed: Math.max(0, 7 - baseRemaining),
             graceAbsenceExtraDaysRemaining: extraRemaining
           };
-          if (membershipDayCharged) memberUpdate.attendanceDaysRemaining = Math.max(0, Number(member.attendanceDaysRemaining ?? 30) - 1);
+          if (membershipDayCharged) {
+            memberUpdate.attendanceDaysRemaining = Math.max(0, Number(member.attendanceDaysRemaining ?? 30) - 1);
+          } else {
+            // A day paid from the absence allowance is a compensated day:
+            // move the membership end date forward so the member keeps the full term.
+            const beforeEndKey = ksaDateKey(member.endDate);
+            if (!beforeEndKey) throw new Error("INVALID_MEMBERSHIP_END_DATE");
+            const afterEndKey = addDaysToKey(beforeEndKey, 1);
+            memberUpdate.endDate = timestampAtKsaEndOfDay(afterEndKey);
+            memberUpdate.subscriptionExtensionDaysTotal = firebase.firestore.FieldValue.increment(1);
+            memberUpdate.subscriptionLastAdjustmentAt = firebase.firestore.FieldValue.serverTimestamp();
+            if (!absenceAdjustmentSnap.exists) {
+              tx.set(absenceAdjustmentRef, {
+                type: "absence", days: 1, dateKey: requestData.dateKey,
+                reason: "تعويض يوم غياب معتمد من رصيد الغياب",
+                beforeEndDate: beforeEndKey, afterEndDate: afterEndKey,
+                requestId: request.ref.id, visibleToMember: true,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: user.uid
+              });
+            }
+          }
           tx.update(memberRef, memberUpdate);
           update.balanceApplied = true;
           update.balanceAppliedAt = firebase.firestore.FieldValue.serverTimestamp();
@@ -190,7 +221,7 @@
         }
         tx.update(request.ref, update);
       });
-      showMessage(status === "approved" ? "تمت الموافقة وخصم اليوم مباشرة من رصيد الغياب المتاح، أو من أيام الاشتراك إذا نفد الرصيد. لن يتكرر الخصم في المعالجة اليومية." : "تم رفض الطلب؛ وسيُخصم اليوم من أيام الاشتراك عند المعالجة اليومية.", "success");
+      showMessage(status === "approved" ? "تمت الموافقة. إذا توفر رصيد تعويضي، خُصم منه اليوم ومُدد تاريخ نهاية الاشتراك يومًا واحدًا. وإذا نفد الرصيد، يُحتسب اليوم من مدة الاشتراك. لن يتكرر الاحتساب في المعالجة اليومية." : "تم رفض الطلب؛ وسيُخصم اليوم من أيام الاشتراك عند المعالجة اليومية.", "success");
       await loadRequests();
     } catch (error) {
       console.error("Review absence request error:", error);
@@ -199,7 +230,9 @@
         MEMBER_ARCHIVED: "لا يمكن اعتماد طلب لحساب مؤرشف.",
         FRIDAY_CLOSED: "الجمعة إجازة أسبوعية ولا يُخصم عنها غياب.",
         CLUB_CLOSED: "النادي مغلق في هذا التاريخ ولا يُخصم عنه غياب.",
-        DATE_OUTSIDE_SUBSCRIPTION: "تاريخ الطلب خارج مدة الاشتراك."
+        DATE_OUTSIDE_SUBSCRIPTION: "تاريخ الطلب خارج مدة الاشتراك.",
+        INVALID_MEMBERSHIP_END_DATE: "تاريخ نهاية الاشتراك غير صالح؛ راجعي بيانات العضوية قبل اعتماد الطلب.",
+        ABSENCE_ADJUSTMENT_EXISTS: "يوجد سجل تعويض سابق لهذا التاريخ؛ أوقفت الموافقة لمنع إضافة يوم مرتين، وتحتاج الحالة لمراجعة الإدارة."
       })[error.message] || "تعذرت مراجعة الطلب. تحققي من قواعد Firestore ثم حاولي مجددًا.";
       showMessage(message, "error");
     }

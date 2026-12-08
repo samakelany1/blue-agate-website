@@ -16,6 +16,11 @@
     if (Number.isNaN(date.getTime())) return null;
     return localDateKey(date);
   }
+  function addDaysToKey(key, count = 1) {
+    const date = new Date(`${key}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + count);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+  }
   function addMonthsToKey(key, count) {
     const [year, month, day] = key.split("-").map(Number);
     const first = new Date(Date.UTC(year, month - 1 + count, 1));
@@ -150,6 +155,8 @@
         else { membershipDayCharged = true; }
         const membershipAfter = membershipDayCharged ? Math.max(0, membershipBefore - 1) : membershipBefore;
         const after = { base: baseRemaining, extra: extraRemaining, membership: membershipAfter };
+        const beforeEndKey = freshEnd;
+        const afterEndKey = membershipDayCharged ? freshEnd : addDaysToKey(freshEnd, 1);
 
         tx.update(memberRef, {
           graceAbsenceDaysRemaining: baseRemaining,
@@ -158,6 +165,11 @@
           graceAbsenceDaysConsumed: Math.max(0, TOTAL_GRACE_DAYS - baseRemaining),
           graceAbsenceExtraDaysRemaining: extraRemaining,
           attendanceDaysRemaining: membershipAfter,
+          ...(membershipDayCharged ? {} : {
+            endDate: firebase.firestore.Timestamp.fromDate(new Date(`${afterEndKey}T20:59:59.999Z`)),
+            subscriptionExtensionDaysTotal: firebase.firestore.FieldValue.increment(1),
+            subscriptionLastAdjustmentAt: firebase.firestore.FieldValue.serverTimestamp()
+          }),
           excludedAbsenceDates: firebase.firestore.FieldValue.arrayUnion(dateKey)
         });
         tx.set(manualRef, {
@@ -165,6 +177,7 @@
           days: 1, visibleToMember: true, balanceApplied: true,
           baseAbsenceDaysUsed: baseUsed, extraAbsenceDaysUsed: extraUsed,
           membershipDayCharged, balanceBefore: before, balanceAfter: after,
+          beforeEndDate: beforeEndKey, afterEndDate: afterEndKey,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: user.uid,
           createdByName: adminSnap.data().name || user.displayName || "الإدارة"
         });
@@ -177,7 +190,7 @@
         });
       });
       el("admin-manual-absence-form").reset();
-      message("تم تسجيل الغياب. استُهلك رصيد الغياب المتاح أولًا، ولم يُخصم من أيام الاشتراك إلا إذا نفد الرصيد.", "success");
+      message("تم تسجيل الغياب. إذا توفر رصيد تعويضي، خُصم منه اليوم ومُدد تاريخ نهاية الاشتراك يومًا؛ وإذا نفد الرصيد، احتُسب اليوم من مدة الاشتراك.", "success");
       await loadAdminAbsenceControls(selectedUid);
       document.dispatchEvent(new CustomEvent("blueagate:member-editor-opened", { detail: { uid: selectedUid } }));
     } catch (error) {

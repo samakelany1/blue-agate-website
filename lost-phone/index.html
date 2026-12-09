@@ -130,12 +130,14 @@ linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:
 .snap-shutter{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:68px;height:68px;border:5px solid white;border-radius:50%;background:#ffffff33;z-index:2}
 .snap-bottom{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:2}
 .snap-chat-panel{display:none;position:absolute;inset:0;background:#f7f8fa;color:#17232d;z-index:5;flex-direction:column}
-.snap-chat-panel.open{display:flex}
+.snap-chat-panel.open{display:flex}.snap-thread-panel{display:none;position:absolute;inset:0;background:#f7f8fa;color:#17232d;z-index:8;flex-direction:column}.snap-thread-panel.open{display:flex}.snap-thread-content{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#f1f2f6}.snap-thread-content .snap-bubble{max-width:84%;padding:10px 13px;border-radius:16px;background:#fff;color:#18232d;font-size:13px;line-height:1.7;align-self:flex-start}.snap-thread-content .snap-bubble.me{align-self:flex-end;background:#d9f7d2}
 .snap-chat-row{display:flex;align-items:center;gap:10px;padding:13px;border-bottom:1px solid #e7eaed;background:white}
 .snap-chat-row .avatar{background:#e7edf1}
 .snap-chat-row small{display:block;color:#77838d;margin-top:4px}
 
 
+.social-back{border:0;background:#087cf0;color:#fff;border-radius:18px;padding:6px 12px;font-size:12px;font-weight:700;z-index:8}.ig-back{background:transparent;color:#087cf0;font-size:14px;padding:5px 8px}
+.wahead .back{color:#087cf0!important;font-weight:700;background:transparent!important}
 /* iOS Photos-style gallery */
 .photos-toolbar{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 14px;color:#1675c5;font-size:13px}
 .photos-title{font-size:27px;font-weight:750;color:#18232d;margin:2px 0 3px}
@@ -169,14 +171,14 @@ linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:
 <span class="dockico msgico" title="الرسائل"><svg viewBox="0 0 48 48"><path fill="white" d="M24 7C13 7 5 14 5 23c0 5 3 10 8 13l-1 7 8-4h4c11 0 19-7 19-16S35 7 24 7Z"/></svg></span>
 <span class="dockico cameraico" title="الكاميرا"><svg viewBox="0 0 48 48"><rect x="5" y="12" width="38" height="27" rx="7" fill="#fff"/><circle cx="24" cy="25.5" r="9" fill="#59636e"/><circle cx="24" cy="25.5" r="6" fill="#9da9b5"/><rect x="14" y="8" width="10" height="5" rx="2" fill="#fff"/></svg></span>
 </div></section>
-<section id="whatsapp" class="view appview"><div class="apphead wahead"><button class="back" style="color:white" onclick="show('home')">رجوع</button>WhatsApp <span>⋮</span></div><div class="content" style="padding:0"><div class="chatlist">
+<section id="whatsapp" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('home')">رجوع</button>WhatsApp <span>⋮</span></div><div class="content" style="padding:0"><div class="chatlist">
 <button class="chatrow" onclick="openChat('members')"><span class="avatar">م</span><span class="chatmeta"><b>مها 🌸</b><small>حابة أستفسر عن الفعاليات الشتوية القادمة؟</small></span><small>9:18 م</small></button>
 <button class="chatrow" onclick="openChat('member2')"><span class="avatar">ن</span><span class="chatmeta"><b>نوف</b><small>متى يبدأ عرض الشهر؟</small></span><small>8:52 م</small></button>
-<button class="chatrow" onclick="openChat('staff')"><span class="avatar" style="background:#d7e4f3;color:#285a82">ع</span><span class="chatmeta"><b>قروب الدوام 💙</b><small>كوتش سما: أنا بس خايفة يطيح بيد أحد...</small></span><small>10:44 م</small></button>
+<button class="chatrow" onclick="openChat('member3')"><span class="avatar">ل</span><span class="chatmeta"><b>لينا 💗</b><small>هل فيه كلاسات بيلاتس هذا الأسبوع؟</small></span><small>7:36 م</small></button><button class="chatrow" onclick="openChat('member4')"><span class="avatar">ر</span><span class="chatmeta"><b>ريم</b><small>كيف أحجز حصة تجريبية؟</small></span><small>6:58 م</small></button><button class="chatrow" onclick="openChat('member5')"><span class="avatar">ج</span><span class="chatmeta"><b>جود</b><small>هل أقدر أجمّد اشتراكي وقت السفر؟</small></span><small>5:42 م</small></button><button class="chatrow" onclick="openChat('member6')"><span class="avatar">ه</span><span class="chatmeta"><b>هيا</b><small>يعطيكم العافية على التنظيم 💙</small></span><small>4:20 م</small></button><button class="chatrow" onclick="openChat('member7')"><span class="avatar">د</span><span class="chatmeta"><b>دانة</b><small>متى تنزل عروض ديسمبر؟ 👀</small></span><small>3:15 م</small></button><button class="chatrow" onclick="openChat('staff')"><span class="avatar" style="background:#d7e4f3;color:#285a82">ع</span><span class="chatmeta"><b>قروب الدوام 💙</b><small>كوتش سما: أنا بس خايفة يطيح بيد أحد...</small></span><small>10:44 م</small></button>
 </div></div></section>
-<section id="chat-members" class="view appview"><div class="apphead wahead"><button class="back" style="color:white" onclick="show('whatsapp')">‹ رجوع</button>مها 🌸</div><div class="chat"><div class="messages"><div class="msg">هلا بنات، ممكن أعرف كم الاشتراك الشهري؟<div class="stamp">9:14 م</div></div><div class="msg me">ياهلا فيك 💙 تواصلي مع الاستقبال ونفيدك بكل التفاصيل<div class="stamp">9:15 م</div></div><div class="msg">طيب الاشتراك يشمل الكلاسات؟<div class="stamp">9:18 م</div></div><div class="msg me">إيه، حسب نوع الباقة المتاحة وقت التسجيل 🌷<div class="stamp">9:19 م</div></div><div class="msg">وبالمناسبة، حابة أستفسر عن الفعاليات الشتوية القادمة بالنادي؟ ❄️<div class="stamp">9:46 م</div></div></div></div></section>
-<section id="chat-member2" class="view appview"><div class="apphead wahead"><button class="back" style="color:white" onclick="show('whatsapp')">‹ رجوع</button>نوف</div><div class="chat"><div class="messages"><div class="msg">مساء الخير، عندكم عروض جديدة؟<div class="stamp">8:49 م</div></div><div class="msg me">مساء النور 💙 تابعي حساب النادي، قريبًا فيه شيء حلو!<div class="stamp">8:51 م</div></div><div class="msg">متحمسة أعرف 👀<div class="stamp">8:52 م</div></div></div></div></section>
-<section id="chat-staff" class="view appview"><div class="apphead wahead"><button class="back" style="color:white" onclick="show('whatsapp')">‹ رجوع</button>قروب الدوام 💙</div><div class="chat"><div class="messages" id="staffMessages">
+<section id="chat-members" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>مها 🌸</div><div class="chat"><div class="messages"><div class="msg">هلا بنات، ممكن أعرف كم الاشتراك الشهري؟<div class="stamp">9:14 م</div></div><div class="msg me">ياهلا فيك 💙 تواصلي مع الاستقبال ونفيدك بكل التفاصيل<div class="stamp">9:15 م</div></div><div class="msg">طيب الاشتراك يشمل الكلاسات؟<div class="stamp">9:18 م</div></div><div class="msg me">إيه، حسب نوع الباقة المتاحة وقت التسجيل 🌷<div class="stamp">9:19 م</div></div><div class="msg">وبالمناسبة، حابة أستفسر عن الفعاليات الشتوية القادمة بالنادي؟ ❄️<div class="stamp">9:46 م</div></div></div></div></section>
+<section id="chat-member2" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>نوف</div><div class="chat"><div class="messages"><div class="msg">مساء الخير، عندكم عروض جديدة؟<div class="stamp">8:49 م</div></div><div class="msg me">مساء النور 💙 تابعي حساب النادي، قريبًا فيه شيء حلو!<div class="stamp">8:51 م</div></div><div class="msg">متحمسة أعرف 👀<div class="stamp">8:52 م</div></div></div></div></section>
+<section id="chat-member3" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>لينا 💗</div><div class="chat"><div class="messages"><div class="msg">هلا، عندكم بيلاتس هذا الأسبوع؟<div class="stamp">7:30 م</div></div><div class="msg me">ياهلا لينا 💙 تقدرين تتأكدين من جدول الكلاسات عند الاستقبال.<div class="stamp">7:32 م</div></div><div class="msg">وهل لازم أحجز قبلها؟<div class="stamp">7:36 م</div></div></div></div></section><section id="chat-member4" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>ريم</div><div class="chat"><div class="messages"><div class="msg">كيف أحجز حصة تجريبية؟<div class="stamp">7:30 م</div></div><div class="msg me">تفضلي على الاستقبال ونرتب لك موعد يناسبك 🌷<div class="stamp">7:32 م</div></div><div class="msg">ممتاز، بمر عليكم بكرة.<div class="stamp">7:36 م</div></div></div></div></section><section id="chat-member5" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>جود</div><div class="chat"><div class="messages"><div class="msg">هل أقدر أجمّد اشتراكي وقت السفر؟<div class="stamp">7:30 م</div></div><div class="msg me">تفاصيل التجميد تعتمد على نوع الاشتراك، والاستقبال يوضح لك الخيارات.<div class="stamp">7:32 م</div></div><div class="msg">تمام شكرًا لكم<div class="stamp">7:36 م</div></div></div></div></section><section id="chat-member6" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>هيا</div><div class="chat"><div class="messages"><div class="msg">استمتعت بالكلاسات اليوم 💙<div class="stamp">7:30 م</div></div><div class="msg me">سعادتك تهمنا، ننتظرك دائمًا 🌸<div class="stamp">7:32 م</div></div><div class="msg">الله يسعدكم<div class="stamp">7:36 م</div></div></div></div></section><section id="chat-member7" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>دانة</div><div class="chat"><div class="messages"><div class="msg">متى تنزل عروض ديسمبر؟ 👀<div class="stamp">7:30 م</div></div><div class="msg me">قريب بإذن الله! تابعي حسابات النادي للتفاصيل 💙<div class="stamp">7:32 م</div></div><div class="msg">متحمسة 🔥<div class="stamp">7:36 م</div></div></div></div></section><section id="chat-staff" class="view appview"><div class="apphead wahead"><button class="back" onclick="show('whatsapp')">‹ رجوع</button>قروب الدوام 💙</div><div class="chat"><div class="messages" id="staffMessages">
 <div class="msg"><span class="sender">كوتش رشا</span>بنات لقيتوا الجوال؟<div class="stamp">10:42 م</div></div>
 <div class="msg"><span class="sender">كوتش سهى</span>لا كوتش لسى ما لقيناه<div class="stamp">10:43 م</div></div>
 <div class="msg"><span class="sender">كوتش سارا</span>بس لا تشيلون هم إن شاء الله نلقاه<div class="stamp">10:43 م</div></div>
@@ -228,7 +230,7 @@ linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:
 <section id="snapchat" class="view appview">
   <div class="social-screen" style="background:#111">
     <div class="snap-camera">
-      <div class="snap-top"><button onclick="toast('الفلاش')">⚡</button><b style="background:#ffeb00;color:#111;border-radius:14px;padding:5px 12px">👻</b><button onclick="toast('تبديل الكاميرا')">↻</button></div>
+      <div class="snap-top"><button class="social-back" onclick="show('home')">‹ رجوع</button><button onclick="toast('الفلاش')">⚡</button><b style="background:#ffeb00;color:#111;border-radius:14px;padding:5px 12px">👻</b><button onclick="toast('تبديل الكاميرا')">↻</button></div>
       <div class="snap-side">
         <button onclick="openSnapChats()">💬 المحادثات</button>
         <button onclick="toast('الذكريات')">▣ الذكريات</button>
@@ -239,18 +241,23 @@ linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:
       <div class="snap-chat-panel" id="snapChatPanel">
         <div class="apphead"><button class="back" onclick="closeSnapChats()">رجوع</button>المحادثات <span>＋</span></div>
         <div class="content" style="padding:0">
-          <div class="snap-chat-row"><span class="avatar">ر</span><span><b>ريم</b><small>ههههه متى نطلع؟</small></span></div>
-          <div class="snap-chat-row"><span class="avatar">ن</span><span><b>نوف</b><small>أرسلت سنابة</small></span></div>
-          <div class="snap-chat-row"><span class="avatar">ل</span><span><b>لينا</b><small>تمام أشوفك بكرة 💗</small></span></div>
-          <div class="snap-chat-row"><span class="avatar">م</span><span><b>مها</b><small>😂😂</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(0)"><span class="avatar">ر</span><span><b>ريم</b><small>هل فيه تجربة مجانية؟</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(1)"><span class="avatar">ن</span><span><b>نوف</b><small>متى يبدأ الاشتراك؟</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(2)"><span class="avatar">ل</span><span><b>لينا</b><small>جدول البيلاتس 💗</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(3)"><span class="avatar">م</span><span><b>مها</b><small>استفسار عن التدريب الشخصي</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(4)"><span class="avatar">ج</span><span><b>جود</b><small>هل فيه سباحة؟</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(5)"><span class="avatar">ه</span><span><b>هيا</b><small>أنا مبتدئة، وش تنصحوني؟</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(6)"><span class="avatar">د</span><span><b>دانة</b><small>عروض ديسمبر 👀</small></span></div>
+          <div class="snap-chat-row" role="button" onclick="openSnapThread(7)"><span class="avatar">س</span><span><b>سارة</b><small>أوقات الدوام؟</small></span></div>
         </div>
       </div>
+      <div class="snap-thread-panel" id="snapThreadPanel"><div class="apphead"><button class="back" onclick="closeSnapThread()">رجوع</button><span id="snapThreadTitle">المحادثة</span></div><div class="snap-thread-content" id="snapThreadContent"></div></div>
     </div>
   </div>
 </section>
 <section id="instagram" class="view appview">
   <div class="social-screen">
-    <div class="ig-top"><span class="ig-brand">Instagram</span><span>♡　✉</span></div>
+    <div class="ig-top"><button class="social-back ig-back" onclick="show('home')">رجوع</button><span class="ig-brand">Instagram</span><span>♡　✉</span></div>
     <div class="social-feed" style="padding:0">
       <div class="ig-stories">
         <div class="ig-story"><div class="ig-ring"><span>＋</span></div>قصتك</div>
@@ -287,8 +294,12 @@ linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:
   <b>كوتش رشا · قروب الدوام 💙</b>
   <p>بنات لقيتوا الجوال؟</p>
 </div>
-<div class="notification notes-notification" id="notesNotification" role="button" tabindex="0" onclick="openNotesNotification()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotesNotification()}" aria-hidden="true">
-  <div class="notification-head"><span>🟡 الملاحظات · تذكير</span><span>الآن</span></div>
+<div class="notification member-notification" id="memberNotification" role="button" tabindex="0" onclick="openMemberNotification()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberNotification()}" aria-hidden="true">
+  <div class="notification-head"><span>🟢 WhatsApp · رسالة جديدة</span><span>الآن</span></div>
+  <b>مها 🌸</b>
+  <p>مساء الخير، حابة أستفسر عن الفعاليات الشتوية القادمة بالنادي؟ ❄️</p>
+</div>
+<div class="notification notes-notification"
   <b>تذكير من الملاحظات</b>
   <p>لا تنسون التنسيق مع الفريق قبل الإعلان 👀</p>
 </div>
@@ -383,26 +394,72 @@ function openNotification(){
   openChat('staff');
 }
 
+let memberNotificationTimer;
 let notesNotificationTimer;
 function openChat(id){
   show('chat-'+id);
   if(id==='staff'){
-    const noteNotice=document.getElementById('notesNotification');
-    noteNotice.classList.remove('show');
-    noteNotice.style.display='none';
-    noteNotice.setAttribute('aria-hidden','true');
-    clearTimeout(notesNotificationTimer);
-    // يظهر تذكير الملاحظات تلقائيًا بعد قراءة القروب، دون إشعار استفسار وسيط.
-    notesNotificationTimer=window.setTimeout(()=>{
+    const memberNotice=document.getElementById('memberNotification');
+    memberNotice.classList.remove('show');
+    memberNotice.style.display='none';
+    memberNotice.setAttribute('aria-hidden','true');
+    clearTimeout(memberNotificationTimer);
+    // تظهر رسالة المشتركة بعد لحظات من فتح قروب الدوام، وكأنها وصلت أثناء القراءة.
+    memberNotificationTimer=window.setTimeout(()=>{
       if(document.getElementById('chat-staff').classList.contains('active')){
-        noteNotice.style.display='block';
-        noteNotice.classList.add('show');
-        noteNotice.setAttribute('aria-hidden','false');
+        memberNotice.style.display='block';
+        memberNotice.classList.add('show');
+        memberNotice.setAttribute('aria-hidden','false');
         playNotificationSound();
+        clearTimeout(notesNotificationTimer);
+        notesNotificationTimer=window.setTimeout(()=>{
+          if(document.getElementById('chat-staff').classList.contains('active')){
+            const noteNotice=document.getElementById('notesNotification');
+            noteNotice.style.display='block';
+            noteNotice.classList.add('show');
+            noteNotice.setAttribute('aria-hidden','false');
+            playNotificationSound();
+          }
+        },4500);
       }
     },6500);
   }
 }
+function openMemberNotification(){
+  const memberNotice=document.getElementById('memberNotification');
+  memberNotice.classList.remove('show');
+  memberNotice.style.display='none';
+  memberNotice.setAttribute('aria-hidden','true');
+  clearTimeout(memberNotificationTimer);
+  openChat('members');
+}
+
+function openPassword(){
+  const layer=document.getElementById('passwordLayer');
+  const field=document.getElementById('secretPassword');
+  field.value='';
+  layer.classList.add('show');
+  setTimeout(()=>field.focus(),80);
+}
+function closePassword(){
+  document.getElementById('passwordLayer').classList.remove('show');
+}
+function checkSecretPassword(){
+  const field=document.getElementById('secretPassword');
+  if(!/^\d{4}$/.test(field.value)){
+    toast('أدخلي أربعة أرقام بالضبط');
+    field.focus();
+    return;
+  }
+  closePassword();
+  openDoc('secret');
+}
+document.getElementById('secretPassword').addEventListener('input',function(){
+  this.value=this.value.replace(/\D/g,'').slice(0,4);
+});
+document.getElementById('secretPassword').addEventListener('keydown',function(e){
+  if(e.key==='Enter') checkSecretPassword();
+});
 function openNotesNotification(){
   const noteNotice=document.getElementById('notesNotification');
   noteNotice.classList.remove('show');
@@ -457,6 +514,20 @@ function openDoc(kind){
 }
 function reveal(){document.getElementById('docBody').innerHTML='<div style="text-align:center;padding:12px"><div style="font-size:42px">❄️💙</div><h2 style="color:#164b6b">شتوية العقيق</h2><p>استعدّي لفعاليات شتوية مليئة بالأجواء الحلوة والمفاجآت!</p><p>نادي العقيق الأزرق</p><div class="warning">سيتم إضافة تفاصيل الفعاليات والمواعيد هنا بعد اعتمادها.</div></div>'}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+
+const snapThreads=[
+['ريم',[['هلا، عندكم حصة تجريبية؟',0],['ياهلا ريم 💙 تقدرين تمرين الاستقبال ونرتب لك تجربة حسب المواعيد المتاحة.',1],['حلو، لازم أحجز قبل؟',0],['يفضل تتواصلين معنا قبلها عشان نأكد لك الوقت.',1]]],
+['نوف',[['كم سعر الاشتراك الشهري؟',0],['الأسعار تختلف حسب الباقة، والاستقبال يوضح لك الخيارات.',1],['طيب يشمل الكلاسات؟',0],['حسب نوع الاشتراك المتاح وقت التسجيل 🌷',1]]],
+['لينا',[['متى حصة البيلاتس؟',0],['مواعيد الكلاسات موجودة في الجدول الأسبوعي، والاستقبال يرسل لك آخر تحديث.',1],['وهل تناسب المبتدئات؟',0],['أكيد، المدربة تعدل التمارين حسب مستواك.',1]]],
+['مها',[['أبغى أعرف عن التدريب الشخصي.',0],['متوفر تدريب شخصي، ونقدر نوضح لك الباقات والمواعيد عند الاستقبال.',1],['أقدر أختار مدربة؟',0],['أكيد، نساعدك تختارين الأنسب لهدفك 💙',1]]],
+['جود',[['عندكم حصص سباحة؟',0],['نعم، فيه برامج سباحة حسب الجدول والمواعيد المعتمدة.',1],['كيف أسجل؟',0],['تفضلي للاستقبال ونعطيك تفاصيل التسجيل.',1]]],
+['هيا',[['أنا جديدة على الرياضة، وش تنصحوني؟',0],['ابدئي بالتدريج واختاري مستوى يناسبك، والمدربات بيساعدونك.',1],['أقدر أبدأ بالكلاسات؟',0],['أكيد، اختاري الكلاس المناسب لك بعد ما تتعرفين على الجدول.',1]]],
+['دانة',[['متى تنزل عروض ديسمبر؟ 👀',0],['قريب بإذن الله، تابعي حساب النادي عشان توصلك التفاصيل.',1],['متحمسة 🔥',0]]],
+['سارة',[['وش أوقات دوام النادي؟',0],['أوقات العمل موضحة عند الاستقبال، ونقدر نأكد لك الوقت قبل الزيارة.',1],['تمام يعطيكم العافية 💙',0]]]
+];
+function openSnapThread(i){const t=snapThreads[i];document.getElementById('snapThreadTitle').textContent=t[0];document.getElementById('snapThreadContent').innerHTML=t[1].map(m=>`<div class="snap-bubble ${m[1]?'me':''}">${m[0]}</div>`).join('');document.getElementById('snapThreadPanel').classList.add('open')}
+function closeSnapThread(){document.getElementById('snapThreadPanel').classList.remove('open')}
+
 const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];let expr='';
 document.getElementById('calcgrid').innerHTML=keys.map(k=>`<button class="${'÷×−+'.includes(k)?'op':''}" onclick="calc('${k}')">${k}</button>`).join('');
 function calc(k){let d=document.getElementById('display');if(k==='='){try{let safe=expr.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');d.textContent=Function('return '+safe)()}catch(e){d.textContent='خطأ'}expr=''}else{expr+=({'×':'*','÷':'/','−':'-'}[k]||k);d.textContent=expr}}

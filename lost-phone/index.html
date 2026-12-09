@@ -6,35 +6,169 @@
 <style>
 :root{--navy:#071522;--blue:#123b58;--ice:#d9f2ff;--muted:#8fa7b8;--green:#075e54;--paper:#f5f7fa}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#173c55,#07111d 60%,#03080e);font-family:Tahoma,Arial,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px}
-.wrap{width:min(100%,430px)}.intro{text-align:center;margin-bottom:14px;color:#d6e9f5}.intro small{letter-spacing:2px;color:#8fc8e7}.intro h1{font-size:21px;margin:7px 0}.phone{height:min(820px,calc(100dvh - 70px));min-height:620px;max-height:820px;background:#080e16;border:7px solid #aeb5bd;border-radius:48px;box-shadow:0 30px 95px #000c,inset 0 0 0 2px #eef2f5,0 0 0 2px #38434d;overflow:hidden;position:relative;padding:0 3px}
-.notch{position:absolute;z-index:7;top:9px;left:50%;transform:translateX(-50%);width:118px;height:30px;background:#020407;border-radius:22px;box-shadow:inset 0 1px 1px #303840}
-.status{height:42px;padding:10px 20px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:bold;position:relative;z-index:6;color:#fff;direction:ltr}
-.screen{height:calc(100% - 42px);position:relative;overflow:hidden;background:linear-gradient(145deg,#102d42,#071522 70%)}
+.wrap{width:min(100%,430px);display:flex;flex-direction:column;align-items:center;position:relative}.intro{text-align:center;margin-bottom:14px;color:#d6e9f5}.intro small{letter-spacing:2px;color:#8fc8e7}.intro h1{font-size:21px;margin:7px 0}.phone{width:min(100%,390px);height:min(844px,calc(100dvh - 34px));min-height:650px;max-height:844px;aspect-ratio:9/19.5;background:linear-gradient(110deg,#eef1f4 0%,#7b858f 2%,#d9dee3 4%,#313a43 6%,#080c11 9%,#080c11 91%,#303943 94%,#dfe4e9 97%,#68727d 100%);border:5px solid #b7c0c8;border-radius:58px;box-shadow:0 35px 95px #000d,inset 0 0 0 2px #e7ebef,0 0 0 1px #53606b;overflow:hidden;position:relative;padding:0 4px}
+.notch{position:absolute;z-index:7;top:10px;left:50%;transform:translateX(-50%);width:126px;height:35px;background:#020407;border-radius:24px;box-shadow:inset 0 1px 1px #303840,0 0 0 1px #171d24}.notch:after{content:'';position:absolute;right:15px;top:10px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#30485c,#07101a 70%);box-shadow:0 0 0 2px #101820}.wrap:before{content:'';position:absolute;z-index:1;left:calc(50% - 201px);top:255px;width:5px;height:58px;background:linear-gradient(90deg,#39434d,#d4dbe1,#59636d);border-radius:5px;box-shadow:0 75px 0 #9ca6af}.wrap:after{content:'';position:absolute;z-index:1;right:calc(50% - 201px);top:300px;width:5px;height:92px;background:linear-gradient(90deg,#59636d,#d7dde2,#424b54);border-radius:5px}
+.status{height:48px;padding:12px 22px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:bold;position:relative;z-index:6;color:#fff;direction:ltr}
+.screen{height:calc(100% - 48px);position:relative;overflow:hidden;border-radius:45px 45px 48px 48px;background:linear-gradient(145deg,#102d42,#071522 70%)}
 .wallpaper{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#285875 0,#102b40 34%,#071522 76%);opacity:.95}
 .wallpaper:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9efff88 1px,transparent 1px);background-size:31px 31px;opacity:.18}
 .view{position:absolute;inset:0;display:none;z-index:2}.view.active{display:block}.lock{display:flex;flex-direction:column;align-items:center;text-align:center;padding:75px 24px 24px;background:linear-gradient(#07152255,#071522cc)}
 .lock .time{font-size:64px;font-weight:300;letter-spacing:-3px}.lock .date{color:#d6e9f5;margin:4px 0 45px}.lock .lost{font-size:13px;color:#b7d4e5;background:#ffffff12;border:1px solid #ffffff26;padding:12px 15px;border-radius:15px;line-height:1.8}.unlock{margin-top:auto;margin-bottom:22px;border:1px solid #ffffff80;background:#ffffff18;color:white;border-radius:25px;padding:12px 28px;font-size:14px;cursor:pointer}
-.home{padding:42px 18px 35px;background:linear-gradient(160deg,#173d58 0%,#0b2539 48%,#071522 100%)}.greeting{text-align:center;margin:3px 0 22px;padding:15px 12px;border:1px solid #ffffff30;background:#07152270;border-radius:19px;box-shadow:0 8px 24px #0002}.greeting b{font-size:18px;display:block}.greeting p{font-size:12px;color:#d6e9f5;margin:8px 0 0;line-height:1.8}.greeting .phone-alert{display:block;color:#bfeaff;font-size:11px;margin-top:7px}.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 10px;margin-top:25px}.app{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font:inherit;font-size:12px}.app .ico{width:59px;height:59px;border-radius:14px;display:grid;place-items:center;font-size:28px;box-shadow:0 5px 13px #0005;border:1px solid #ffffff25}.wa{background:#168c70}.files{background:#3979b9}.notes{background:#d7b64c;color:#17202a}.calc{background:#596574}.photos{background:linear-gradient(135deg,#f7b35b,#cf648a,#547acb)}.calendar{background:#f1f3f5;color:#d44b4b}.settings{background:#536574}.dock{position:absolute;bottom:17px;left:15px;right:15px;border-radius:25px;background:#ffffff28;backdrop-filter:blur(18px);padding:13px 17px;display:flex;justify-content:space-around;font-size:22px;border:1px solid #ffffff22}
-.appview{background:#f5f7fa;color:#18232d}.apphead{height:57px;background:#fff;border-bottom:1px solid #e5e9ee;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold}.back{border:0;background:none;color:#1976a5;font-size:14px;cursor:pointer}.content{height:calc(100% - 57px);overflow:auto;padding:14px}.wahead{background:#075e54;color:#fff}.chatlist{display:grid;gap:2px}.chatrow{background:#fff;color:#18232d;border:0;text-align:right;padding:15px 12px;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;border-bottom:1px solid #edf0f2}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#d7e9e5;color:#176b59;font-weight:bold;flex:none}.chatmeta{flex:1;min-width:0}.chatmeta b{display:block;font-size:14px}.chatmeta small{display:block;color:#77838d;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat{height:100%;display:flex;flex-direction:column;background:#e9e3d9}.messages{flex:1;overflow:auto;padding:13px 10px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(#e8e1d7dd,#e8e1d7dd),repeating-linear-gradient(45deg,#d9d1c6 0 2px,transparent 2px 8px)}.msg{max-width:88%;background:#fff;color:#25313a;padding:9px 11px;border-radius:12px 12px 12px 3px;box-shadow:0 1px 1px #0001;font-size:13px;line-height:1.65;align-self:flex-start}.msg.me{align-self:flex-end;background:#d8f7c8;border-radius:12px 12px 3px 12px}.sender{font-size:11px;font-weight:bold;color:#16705e;display:block;margin-bottom:3px}.stamp{font-size:9px;color:#89918f;text-align:left;margin-top:3px}.filelist{display:grid;gap:9px}.fileitem{background:#fff;border:1px solid #e7ebef;border-radius:12px;padding:13px;display:flex;align-items:center;gap:12px;color:#1e2a34;text-align:right;cursor:pointer}.fileicon{font-size:25px}.fileitem small{display:block;color:#7d8993;margin-top:4px}.tag{font-size:10px;color:#a33434;background:#fff0f0;padding:4px 7px;border-radius:6px;margin-right:auto}.doc{background:white;border-radius:12px;padding:18px;color:#26333e;line-height:1.9;min-height:230px}.doc h3{margin:0 0 10px;color:#153e59}.doc .warning{background:#fff4df;border-right:3px solid #d69b35;padding:10px;font-size:12px}.secretbtn{background:#123b58;color:white;border:0;padding:12px 18px;border-radius:10px;margin-top:15px;cursor:pointer;width:100%}.toast{position:absolute;z-index:9;bottom:25px;left:18px;right:18px;background:#101e2b;color:#fff;border:1px solid #527087;padding:12px;border-radius:12px;text-align:center;font-size:12px;display:none}
+.home{padding:42px 18px 35px;background:linear-gradient(160deg,#173d58 0%,#0b2539 48%,#071522 100%)}.greeting{text-align:center;margin:3px 0 22px;padding:15px 12px;border:1px solid #ffffff30;background:#07152270;border-radius:19px;box-shadow:0 8px 24px #0002}.greeting b{font-size:18px;display:block}.greeting p{font-size:12px;color:#d6e9f5;margin:8px 0 0;line-height:1.8}.greeting .phone-alert{display:block;color:#bfeaff;font-size:11px;margin-top:7px}.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:19px 10px;margin-top:22px}.app{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font:inherit;font-size:12px}.app .ico{width:57px;height:57px;border-radius:14px;display:grid;place-items:center;font-size:28px;box-shadow:0 5px 13px #0005;border:1px solid #ffffff25}.wa{background:#168c70}.files{background:#3979b9}.notes{background:#d7b64c;color:#17202a}.calc{background:#596574}.photos{background:linear-gradient(135deg,#f7b35b,#cf648a,#547acb)}.calendar{background:#f1f3f5;color:#d44b4b}.snap{background:#ffeb00;color:#111}.insta{background:radial-gradient(circle at 30% 100%,#ffd776 0,#f04b65 42%,#a32bb8 72%,#4b63d8 100%)}.settings{background:#536574}.dock{position:absolute;bottom:17px;left:15px;right:15px;border-radius:25px;background:#ffffff28;backdrop-filter:blur(18px);padding:13px 17px;display:flex;justify-content:space-around;font-size:22px;border:1px solid #ffffff22}
+.appview{background:#f5f7fa;color:#18232d}.apphead{height:57px;background:#fff;border-bottom:1px solid #e5e9ee;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold}.back{border:0;background:none;color:#1976a5;font-size:14px;cursor:pointer}.content{height:calc(100% - 57px);overflow:auto;padding:14px}.wahead{background:#075e54;color:#fff}.chatlist{display:grid;gap:2px}.chatrow{background:#fff;color:#18232d;border:0;text-align:right;padding:15px 12px;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;border-bottom:1px solid #edf0f2}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#d7e9e5;color:#176b59;font-weight:bold;flex:none}.chatmeta{flex:1;min-width:0}.chatmeta b{display:block;font-size:14px}.chatmeta small{display:block;color:#77838d;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat{height:100%;display:flex;flex-direction:column;background:#e9e3d9}.messages{flex:1;overflow:auto;padding:13px 10px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(#e8e1d7dd,#e8e1d7dd),repeating-linear-gradient(45deg,#d9d1c6 0 2px,transparent 2px 8px)}.msg{max-width:88%;background:#fff;color:#25313a;padding:9px 11px;border-radius:12px 12px 12px 3px;box-shadow:0 1px 1px #0001;font-size:13px;line-height:1.65;align-self:flex-start}.msg.me{align-self:flex-end;background:#d8f7c8;border-radius:12px 12px 3px 12px}.sender{font-size:11px;font-weight:bold;color:#16705e;display:block;margin-bottom:3px}.stamp{font-size:9px;color:#89918f;text-align:left;margin-top:3px}.filelist{display:grid;gap:9px}.fileitem{background:#fff;border:1px solid #e7ebef;border-radius:12px;padding:13px;display:flex;align-items:center;gap:12px;color:#1e2a34;text-align:right;cursor:pointer}.fileicon{font-size:25px}.fileitem small{display:block;color:#7d8993;margin-top:4px}.tag{font-size:10px;color:#a33434;background:#fff0f0;padding:4px 7px;border-radius:6px;margin-right:auto}.doc{background:white;border-radius:12px;padding:18px;color:#26333e;line-height:1.9;min-height:230px}.doc h3{margin:0 0 10px;color:#153e59}.doc .warning{background:#fff4df;border-right:3px solid #d69b35;padding:10px;font-size:12px}.secretbtn{background:#123b58;color:white;border:0;padding:12px 18px;border-radius:10px;margin-top:15px;cursor:pointer;width:100%}.password-layer{position:absolute;z-index:15;inset:0;background:#06111dcc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:22px}.password-layer.show{display:flex}.password-card{width:100%;max-width:300px;background:#f7f8fa;color:#1c2934;border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 50px #0008}.password-card h3{margin:0 0 8px}.password-card p{font-size:12px;color:#687782;line-height:1.7}.password-card input{width:100%;height:52px;border:1px solid #cbd4dc;border-radius:12px;text-align:center;font-size:24px;letter-spacing:12px;padding-right:12px;outline:none}.password-card .secretbtn{margin-top:12px}.password-actions{display:flex;justify-content:center;margin-top:8px}.password-actions button{background:none;border:0;color:#3979b9;padding:8px;cursor:pointer}.social-screen{height:100%;background:#fff;color:#18232d;display:flex;flex-direction:column}.social-top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #eee;font-weight:bold}.social-feed{overflow:auto;padding:12px;flex:1}.social-post{border:1px solid #edf0f2;border-radius:13px;margin-bottom:14px;overflow:hidden}.social-post .post-head{padding:10px;display:flex;gap:9px;align-items:center;font-size:13px}.social-photo{height:190px;display:grid;place-items:center;background:linear-gradient(145deg,#d9eff7,#83aabd,#183e59);font-size:54px}.social-caption{padding:11px;font-size:12px;line-height:1.8}.social-nav{display:flex;justify-content:space-around;border-top:1px solid #eee;padding:12px;font-size:20px}.social-pill{border:0;border-radius:9px;padding:9px 13px;background:#e8f1f7;color:#173e59;cursor:pointer}.toast{position:absolute;z-index:9;bottom:25px;left:18px;right:18px;background:#101e2b;color:#fff;border:1px solid #527087;padding:12px;border-radius:12px;text-align:center;font-size:12px;display:none}
 .notification{position:absolute;z-index:10;top:48px;left:12px;right:12px;display:none;background:#f7f9fc;color:#17232d;border-radius:15px;padding:13px;box-shadow:0 8px 25px #0008;cursor:pointer;animation:notifyIn .4s ease;text-align:right}
-.notification.show{display:block !important;visibility:visible !important;opacity:1 !important}.notification.member-notification{top:48px;z-index:11}.notification.member-notification .notification-head span:first-child{color:#168c70}
+.notification.show{display:block !important;visibility:visible !important;opacity:1 !important}.notification.member-notification{top:48px;z-index:11}.notification.notes-notification{top:154px;z-index:12}.notification.member-notification .notification-head span:first-child{color:#168c70}.notification.notes-notification .notification-head span:first-child{color:#b18a16}
 .notification-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;color:#667784}
 .notification b{display:block;margin-bottom:5px;font-size:13px}
 .notification p{margin:0;font-size:13px}
-@keyframes notifyIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}.homebar{position:absolute;z-index:12;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:5px;background:#fff;border-radius:8px;opacity:.9;cursor:pointer}.calcbody{padding:18px}.calcdisplay{background:#e7edf1;border-radius:12px;padding:25px 12px;text-align:left;font-size:30px;color:#17232c;margin-bottom:15px}.calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calcgrid button{border:0;border-radius:12px;padding:17px 0;font-size:18px;background:#e1e7ec;color:#18232d;cursor:pointer}.calcgrid button.op{background:#d7e9f5}.note{background:#fff5c9;border-radius:10px;padding:16px;color:#4a4022;line-height:1.9;margin-bottom:10px}
-@media(max-height:700px){.phone{min-height:570px}.home{padding-top:28px}.icons{gap:15px 8px}.app .ico{width:48px;height:48px}}
+@keyframes notifyIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}.homebar{position:absolute;z-index:20;bottom:7px;left:50%;transform:translateX(-50%);width:112px;height:5px;background:#fff;border-radius:8px;opacity:.95;cursor:pointer}.calcbody{padding:18px}.calcdisplay{background:#e7edf1;border-radius:12px;padding:25px 12px;text-align:left;font-size:30px;color:#17232c;margin-bottom:15px}.calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calcgrid button{border:0;border-radius:12px;padding:17px 0;font-size:18px;background:#e1e7ec;color:#18232d;cursor:pointer}.calcgrid button.op{background:#d7e9f5}.note{background:#fff5c9;border-radius:10px;padding:16px;color:#4a4022;line-height:1.9;margin-bottom:10px}
+@media(max-height:700px){.phone{height:calc(100dvh - 24px);min-height:590px;width:min(100%,330px);border-radius:48px}.home{padding-top:25px}.icons{gap:13px 8px}.app .ico{width:48px;height:48px}}
+
+/* iOS visual system */
+.phone{background:linear-gradient(105deg,#e9edf1 0%,#8b949e 2%,#f4f6f8 4%,#68727d 6%,#080b10 8%,#080b10 92%,#56616b 95%,#f1f3f5 98%,#69737d 100%)}
+.screen{background:#f2f2f7}
+.status{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;font-size:13px;letter-spacing:.1px}
+.wallpaper{background:
+radial-gradient(ellipse at 18% 16%,#9bd8ed 0,transparent 34%),
+radial-gradient(ellipse at 82% 28%,#7e9dd5 0,transparent 36%),
+radial-gradient(ellipse at 54% 76%,#284e8b 0,transparent 45%),
+linear-gradient(155deg,#b6dff0 0%,#7199c5 35%,#253f79 72%,#111e43 100%);opacity:1}
+.wallpaper:after{background:radial-gradient(ellipse at 50% 0%,#ffffff44,transparent 55%);background-size:auto;opacity:.8}
+.home{padding:54px 18px 35px;background:transparent}
+.greeting{margin:0 0 20px;padding:12px 13px;border:1px solid #ffffff50;background:#ffffff30;backdrop-filter:blur(22px);border-radius:19px;box-shadow:0 5px 18px #182b4a20;color:#fff}
+.greeting b{font-size:16px;text-shadow:0 1px 3px #0003}
+.greeting p{font-size:11px;color:#fff;margin-top:5px}
+.greeting .phone-alert{font-size:10px;color:#f4fbff;margin-top:3px}
+.icons{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 8px;margin-top:20px}
+.app{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;font-size:11px;font-weight:500;letter-spacing:.05px;text-shadow:0 1px 3px #0009;gap:5px}
+.app .ico{width:58px;height:58px;border-radius:14px;border:0;box-shadow:0 2px 5px #07111d45,inset 0 0 0 1px #ffffff30;overflow:hidden;padding:7px}
+.app .ico svg{width:100%;height:100%;display:block}
+.wa{background:linear-gradient(145deg,#39d66c,#0a9e50)}
+.files{background:linear-gradient(145deg,#64b7ff,#0877e8)}
+.notes{background:linear-gradient(145deg,#ffe77b,#f5b800)}
+.calc{background:linear-gradient(145deg,#8d969f,#303943)}
+.photos{background:linear-gradient(145deg,#fff,#e8edf4)}
+.calendar{background:#fff}
+.snap{background:#fffc00}
+.insta{background:radial-gradient(circle at 30% 100%,#ffd776 0,#f04b65 42%,#a32bb8 72%,#4b63d8 100%)}
+.dock{left:12px;right:12px;bottom:18px;padding:10px 13px;border-radius:25px;background:#f8faff55;border:1px solid #ffffff50;backdrop-filter:blur(28px);gap:12px}
+.dockico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;box-shadow:0 2px 5px #0002;overflow:hidden}
+.dockico svg{width:100%;height:100%;padding:7px}
+.phoneico{background:linear-gradient(#65df78,#20b94d)}
+.safariico{background:linear-gradient(#e7f5ff,#a9d8ff)}
+.msgico{background:linear-gradient(#65e47b,#18b94d)}
+.cameraico{background:linear-gradient(#dce1e7,#7c8794)}
+/* Native iOS app navigation bars and grouped Settings-style surfaces */
+.appview{background:#f2f2f7;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
+.apphead,.social-top{height:58px;background:#f9f9fb;color:#1c1c1e;border-bottom:1px solid #d8d8dd;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:650;letter-spacing:-.2px}
+.apphead .back,.social-top .back{color:#087aff;font-size:16px;font-weight:400;padding:8px 0;min-width:42px;text-align:right}
+.content{height:calc(100% - 58px);padding:16px;overflow:auto;background:#f2f2f7}
+.content>p:first-child{color:#8a8a8e!important;font-size:13px!important;padding:0 4px}
+.chatlist{background:#fff;border-radius:13px;overflow:hidden;gap:0}
+.chatrow{padding:12px 14px;min-height:73px;border-bottom:1px solid #e8e8ed}
+.avatar{width:48px;height:48px}
+.chatmeta b{font-size:15px;font-weight:600}
+.chatmeta small{font-size:12px;color:#8e8e93}
+.wahead{background:#f9f9fb;color:#1c1c1e}
+.chat{background:#e5ddd2}
+.messages{background:linear-gradient(#e9e2d8dd,#e9e2d8dd),repeating-linear-gradient(45deg,#ddd5ca 0 2px,transparent 2px 8px)}
+.msg{border-radius:17px;padding:9px 12px;font-size:13px}
+.msg.me{background:#d8f8c7;border-radius:17px}
+.filelist{background:#fff;border-radius:13px;overflow:hidden;gap:0}
+.fileitem{border:0;border-bottom:1px solid #e8e8ed;border-radius:0;padding:14px 15px;min-height:70px}
+.fileicon{width:36px;height:36px;display:grid;place-items:center;background:#e8f2ff;border-radius:9px;font-size:20px}
+.note{border-radius:13px;background:#fff;box-shadow:0 1px 2px #0000000c}
+.doc{border-radius:13px;box-shadow:0 1px 2px #0000000c}
+.calcbody{height:calc(100% - 58px);background:#000;padding:18px;display:flex;flex-direction:column;justify-content:flex-end}
+.calcdisplay{background:transparent;color:white;font-size:54px;font-weight:300;padding:20px 8px;text-align:left}
+.calcgrid{gap:9px}
+.calcgrid button{border-radius:50%;aspect-ratio:1;padding:0;background:#505052;color:#fff;font-size:21px}
+.calcgrid button.op{background:#ff9f0a;color:#fff}
+.social-screen{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;background:#fff}
+.social-post{border:0;border-bottom:1px solid #eee;border-radius:0}
+.social-photo{border-radius:0}
+.social-nav{background:#fff}
+.notification{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;background:#f5f5f8ed;border:1px solid #ffffff90;border-radius:18px;backdrop-filter:blur(24px);box-shadow:0 8px 30px #0003}
+.homebar{background:#fff;mix-blend-mode:difference}
+
+
+/* V8 refinements */
+.passcode-wrap{display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:8px}
+.passcode-dots{display:flex;gap:17px;direction:ltr;justify-content:center;margin:10px 0 2px}
+.passcode-dots i{width:13px;height:13px;border:1.5px solid #263746;border-radius:50%;display:block;background:transparent}
+.passcode-dots i.filled{background:#263746}
+.passcode-pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px 17px;justify-content:center;direction:ltr;margin-top:4px}
+.passcode-pad button{width:68px;height:68px;border:0;border-radius:50%;background:#e7ebef;color:#18232d;font-size:27px;font-weight:400;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.passcode-pad button small{font-size:8px;letter-spacing:1.5px;margin-top:1px;color:#52616d}
+.passcode-pad button:active{background:#cbd4dc}
+.passcode-bottom{display:flex;justify-content:space-between;width:100%;font-size:13px;color:#2878ad;margin-top:4px}
+.passcode-bottom button{border:0;background:none;color:#2878ad;font-size:13px}
+.ig-top{height:52px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;font-size:24px}
+.ig-brand{font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:25px}
+.ig-stories{display:flex;gap:13px;padding:12px 10px;border-bottom:1px solid #eee;overflow-x:auto}
+.ig-story{min-width:58px;text-align:center;font-size:10px;color:#333}
+.ig-ring{width:55px;height:55px;border-radius:50%;padding:3px;margin:0 auto 5px;background:linear-gradient(35deg,#ffbd4a,#e1306c,#833ab4)}
+.ig-ring span{display:grid;place-items:center;width:100%;height:100%;border:2px solid white;border-radius:50%;background:#e5edf1;color:#29485b;font-weight:bold}
+.ig-post{border-bottom:1px solid #e9e9e9;margin-bottom:8px}
+.ig-posthead{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:12px;color:#222}
+.ig-mini-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#dceaf0;color:#214b62;font-weight:bold}
+.ig-image{height:245px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:18px;font-weight:bold;line-height:1.6;position:relative;overflow:hidden}
+.ig-image.training{background:linear-gradient(145deg,#a8c4cf,#547b8d 48%,#17394e)}
+.ig-image.weights{background:linear-gradient(145deg,#d7dfe2,#8ca6b1 48%,#35566a)}
+.ig-image.pilates{background:linear-gradient(145deg,#d9d5c9,#a9b8b7 55%,#58727a)}
+.ig-image:before{content:"";position:absolute;width:170px;height:170px;border:2px solid #ffffff55;border-radius:50%;transform:translate(-45px,15px)}
+.ig-actions{display:flex;gap:15px;padding:9px 12px;font-size:23px;color:#222}
+.ig-caption{padding:0 12px 12px;font-size:12px;line-height:1.7;color:#262626}
+.ig-caption b{margin-left:5px}
+.ig-nav{display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;font-size:22px}
+.snap-camera{position:relative;flex:1;background:linear-gradient(145deg,#263b4a,#0b1721 65%,#05090d);color:#fff;overflow:hidden}
+.snap-camera:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#78909c55,transparent 52%),linear-gradient(130deg,transparent 40%,#ffffff10 50%,transparent 60%)}
+.snap-top{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.snap-top button,.snap-bottom button{border:0;background:#ffffff28;color:white;border-radius:50%;width:38px;height:38px;font-size:18px}
+.snap-side{position:absolute;right:12px;top:75px;display:flex;flex-direction:column;gap:13px;z-index:2}
+.snap-side button{border:0;background:#ffffff25;color:white;border-radius:20px;padding:8px 10px;font-size:11px}
+.snap-shutter{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:68px;height:68px;border:5px solid white;border-radius:50%;background:#ffffff33;z-index:2}
+.snap-bottom{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.snap-chat-panel{display:none;position:absolute;inset:0;background:#f7f8fa;color:#17232d;z-index:5;flex-direction:column}
+.snap-chat-panel.open{display:flex}
+.snap-chat-row{display:flex;align-items:center;gap:10px;padding:13px;border-bottom:1px solid #e7eaed;background:white}
+.snap-chat-row .avatar{background:#e7edf1}
+.snap-chat-row small{display:block;color:#77838d;margin-top:4px}
+
+
+/* iOS Photos-style gallery */
+.photos-toolbar{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 14px;color:#1675c5;font-size:13px}
+.photos-title{font-size:27px;font-weight:750;color:#18232d;margin:2px 0 3px}
+.photos-subtitle{font-size:12px;color:#89939b;margin-bottom:14px}
+.photos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.photos-grid button{border:0;padding:0;margin:0;background:#e7ebef;aspect-ratio:1/1;overflow:hidden;cursor:pointer}
+.photos-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-viewer{display:none;position:fixed;inset:0;background:#05070aee;z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.photo-viewer.open{display:flex}
+.photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain}
+.photo-viewer button{position:absolute;top:22px;right:20px;border:0;background:#ffffff22;color:white;border-radius:50%;width:40px;height:40px;font-size:22px}
+.photo-viewer .photo-count{position:absolute;top:32px;left:0;right:0;text-align:center;color:white;font-size:13px}
+.photos-bottom{display:flex;justify-content:space-around;border-top:1px solid #e9edf0;padding:12px 0;color:#2378bd;font-size:12px;margin-top:12px}
+
 </style></head>
 <body><main class="wrap"><header class="intro"><small>BLUE AGATE GYM</small><h1>تجربة الجوال المفقود</h1><span style="font-size:12px">هناك شيء لا يُفترض أن تكتشفيه...</span></header>
 <div class="phone"><div class="notch"></div><div class="status"><span>9:41</span><span>●●●　◖　▰</span></div><div class="screen"><div class="wallpaper"></div>
-<section id="lock" class="view lock active"><div class="time">12:08</div><div class="date">الثلاثاء، ٨ ديسمبر</div><div class="lost">📱 جوال نادي العقيق الأزرق مفقود<br>هذا هو جوال النادي، ويبدو أن أحدًا نسيه داخل النادي...</div><button class="unlock" onclick="unlockPhone()">اسحبي للأعلى لفتح الجوال ↑</button></section>
+<section id="lock" class="view lock active"><div class="time">12:08</div><div class="date">الثلاثاء، ٨ ديسمبر</div><div class="lost">📱 جوال نادي العقيق الأزرق مفقود<br>هذا هو جوال النادي، ويبدو أن أحدًا نسيه داخل النادي...</div><button class="unlock" onclick="unlockPhone()">اضغطي للفتح</button></section>
 <section id="home" class="view home"><div class="greeting"><b>📱 جوال نادي العقيق الأزرق</b><p>هذا هو جوال النادي الرسمي، ويبدو أنه مفقود الآن!</p><span class="phone-alert">إذا كنتِ تقرئين هذا، فقد عثرتِ على جوال النادي 💙</span></div><div class="icons">
-<button class="app" onclick="show('whatsapp')"><span class="ico wa">☏</span>واتساب</button>
-<button class="app" onclick="show('files')"><span class="ico files">📁</span>الملفات</button>
-<button class="app" onclick="show('notes')"><span class="ico notes">📝</span>الملاحظات</button>
-<button class="app" onclick="show('calculator')"><span class="ico calc">＋</span>الحاسبة</button>
-<button class="app" onclick="show('photos')"><span class="ico photos">🌄</span>الصور</button>
-<button class="app" onclick="show('calendar')"><span class="ico calendar">▦</span>التقويم</button>
-</div><div class="dock"><span title="الهاتف">📞</span><span title="Safari">🧭</span><span title="الإعدادات">⚙️</span><span title="الكاميرا">📷</span></div></section>
+<button class="app" onclick="show('whatsapp')"><span class="ico wa"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="white" d="M32 8a23 23 0 0 0-19.7 34.9L9 55l12.5-3.2A23 23 0 1 0 32 8Zm0 41a18 18 0 0 1-9.2-2.5l-.7-.4-7.4 1.9 2-7.2-.5-.8A18 18 0 1 1 32 49Zm10-13.5c-.5-.3-3.1-1.5-3.6-1.7s-.8-.3-1.2.3-1.4 1.7-1.8 2.1-.7.4-1.2.1a14.7 14.7 0 0 1-4.3-2.7 16 16 0 0 1-3-3.7c-.3-.5 0-.8.3-1.1l.8-.9.5-.9c.2-.4.1-.7 0-1s-1.2-2.9-1.7-4c-.4-1-.9-.9-1.2-.9h-1c-.4 0-1 .2-1.5.7s-2 1.9-2 4.5 2 5.2 2.3 5.6 3.9 6 9.4 8.4c1.3.6 2.3.9 3.1 1.1 1.3.4 2.5.3 3.4.2 1-.2 3.1-1.3 3.6-2.5s.5-2.2.4-2.5-.4-.4-.9-.7Z"/></svg></span>واتساب</button>
+<button class="app" onclick="show('files')"><span class="ico files"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M7 18a6 6 0 0 1 6-6h13l6 6h19a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6Z"/><path fill="#b9dcff" d="M7 25h50l-5 24a6 6 0 0 1-6 5H13a6 6 0 0 1-6-6Z"/></svg></span>الملفات</button>
+<button class="app" onclick="show('notes')"><span class="ico notes"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="7" width="40" height="50" rx="5" fill="#fff"/><path d="M12 20h40M21 29h22M21 37h22M21 45h17" stroke="#c5cbd1" stroke-width="2.5" stroke-linecap="round"/></svg></span>الملاحظات</button>
+<button class="app" onclick="show('calculator')"><span class="ico calc"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="7" width="42" height="50" rx="7" fill="#333b46"/><rect x="17" y="13" width="30" height="11" rx="2" fill="#dce6e9"/><g fill="#fff"><circle cx="21" cy="33" r="3"/><circle cx="32" cy="33" r="3"/><circle cx="43" cy="33" r="3"/><circle cx="21" cy="44" r="3"/><circle cx="32" cy="44" r="3"/></g><circle cx="43" cy="44" r="4" fill="#ff9f0a"/></svg></span>الحاسبة</button>
+<button class="app" onclick="show('photos')"><span class="ico photos"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32)"><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#ff595e"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#ffca3a" transform="rotate(45)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#8ac926" transform="rotate(90)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#1982c4" transform="rotate(135)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#6a4c93" transform="rotate(180)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#ff595e" transform="rotate(225)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#ffca3a" transform="rotate(270)"/><ellipse cx="0" cy="-13" rx="7" ry="13" fill="#8ac926" transform="rotate(315)"/><circle r="6" fill="#fff"/></g></svg></span>الصور</button>
+<button class="app" onclick="show('calendar')"><span class="ico calendar"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="11" width="46" height="44" rx="8" fill="#fff"/><path d="M9 20a9 9 0 0 1 9-9h28a9 9 0 0 1 9 9v6H9Z" fill="#ff453a"/><text x="32" y="46" text-anchor="middle" font-size="25" font-weight="700" fill="#252a31">9</text></svg></span>التقويم</button>
+<button class="app" onclick="show('snapchat')"><span class="ico snap"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#111" d="M32 9c-10 0-16 8-16 19 0 3 1 6 0 8-1 2-4 3-6 4-2 1-1 3 1 4 2 1 5 1 7 2 1 1 1 3 3 4 2 1 4 0 6 1 2 1 3 4 5 4s3-3 5-4c2-1 4 0 6-1 2-1 2-3 3-4 2-1 5-1 7-2 2-1 3-3 1-4-2-1-5-2-6-4-1-2 0-5 0-8C48 17 42 9 32 9Z"/><circle cx="25" cy="30" r="2.5" fill="#fff"/><circle cx="39" cy="30" r="2.5" fill="#fff"/></svg></span>سناب شات</button>
+<button class="app" onclick="show('instagram')"><span class="ico insta"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="12" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="none" stroke="#fff" stroke-width="4"/><circle cx="44" cy="20" r="3" fill="#fff"/></svg></span>إنستغرام</button>
+</div><div class="dock">
+<span class="dockico phoneico" title="الهاتف"><svg viewBox="0 0 48 48"><path fill="white" d="M15 7 9 11c-2 2 0 10 8 18s16 10 18 8l4-6-10-7-4 4c-3-1-7-5-8-8l4-4Z"/></svg></span>
+<span class="dockico safariico" title="Safari"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fff"/><circle cx="24" cy="24" r="16" fill="#2688ed"/><path d="m30 13-4 13-9 9 4-13Z" fill="#fff"/><path d="m18 35 4-13 9-9-4 13Z" fill="#ff453a"/></svg></span>
+<span class="dockico msgico" title="الرسائل"><svg viewBox="0 0 48 48"><path fill="white" d="M24 7C13 7 5 14 5 23c0 5 3 10 8 13l-1 7 8-4h4c11 0 19-7 19-16S35 7 24 7Z"/></svg></span>
+<span class="dockico cameraico" title="الكاميرا"><svg viewBox="0 0 48 48"><rect x="5" y="12" width="38" height="27" rx="7" fill="#fff"/><circle cx="24" cy="25.5" r="9" fill="#59636e"/><circle cx="24" cy="25.5" r="6" fill="#9da9b5"/><rect x="14" y="8" width="10" height="5" rx="2" fill="#fff"/></svg></span>
+</div></section>
 <section id="whatsapp" class="view appview"><div class="apphead wahead"><button class="back" style="color:white" onclick="show('home')">رجوع</button>WhatsApp <span>⋮</span></div><div class="content" style="padding:0"><div class="chatlist">
 <button class="chatrow" onclick="openChat('members')"><span class="avatar">م</span><span class="chatmeta"><b>مها 🌸</b><small>حابة أستفسر عن الفعاليات الشتوية القادمة؟</small></span><small>9:18 م</small></button>
 <button class="chatrow" onclick="openChat('member2')"><span class="avatar">ن</span><span class="chatmeta"><b>نوف</b><small>متى يبدأ عرض الشهر؟</small></span><small>8:52 م</small></button>
@@ -55,28 +189,145 @@
 <button class="fileitem" onclick="openDoc('november')"><span class="fileicon">📄</span><span style="flex:1"><b>خطة تسويق شهر نوفمبر</b><small>PDF · 2.4 MB</small></span></button>
 <button class="fileitem" onclick="openDoc('tasks')"><span class="fileicon">📊</span><span style="flex:1"><b>جدول مهام المدربات</b><small>Excel · 840 KB</small></span></button>
 <button class="fileitem" onclick="openDoc('offers')"><span class="fileicon">📁</span><span style="flex:1"><b>عروض النادي</b><small>مجلد · 4 عناصر</small></span></button>
-<button class="fileitem" onclick="openDoc('secret')"><span class="fileicon">🔒</span><span style="flex:1"><b>الملف السري</b><small>لا تفتحيه قبل الموعد!</small></span><span class="tag">سري</span></button>
+<button class="fileitem" onclick="openPassword()"><span class="fileicon">🔒</span><span style="flex:1"><b>الملف السري</b><small>لا تفتحيه قبل الموعد!</small></span><span class="tag">سري</span></button>
 </div></div></section>
 <section id="doc" class="view appview"><div class="apphead"><button class="back" onclick="show('files')">رجوع</button><span id="docTitle">مستند</span><span>⋯</span></div><div class="content"><article class="doc" id="docBody"></article></div></section>
 <section id="notes" class="view appview"><div class="apphead"><button class="back" onclick="show('home')">رجوع</button>الملاحظات <span>＋</span></div><div class="content"><div class="note"><b>أفكار للشتوية ❄️</b><br>• نحتاج ديكور شتوي عند المدخل<br>• تجهيز ركن المشروبات<br>• نخلي الإعلان مفاجأة للمشتركات<br><small>تم التعديل اليوم 9:32 م</small></div><div class="note"><b>تذكير</b><br>لا تنسون التنسيق مع الفريق قبل الإعلان 👀</div></div></section>
 <section id="calculator" class="view appview"><div class="apphead"><button class="back" onclick="show('home')">رجوع</button>الحاسبة</div><div class="calcbody"><div class="calcdisplay" id="display">0</div><div class="calcgrid" id="calcgrid"></div></div></section>
-<section id="photos" class="view appview"><div class="apphead"><button class="back" onclick="show('home')">رجوع</button>الصور</div><div class="content"><div style="background:#dcebf3;color:#23445a;border-radius:12px;padding:22px;text-align:center;line-height:2">🖼️<br><b>ألبوم: تجهيزات سرية</b><br><small>3 صور · تمت إضافتها اليوم</small></div><p style="color:#6e7d88;font-size:12px">توجد صور للتجهيزات الشتوية... سيتم إضافتها في النسخة القادمة.</p></div></section>
+
+<section id="photos" class="view appview">
+  <div class="apphead"><button class="back" onclick="show('home')">رجوع</button>الصور <span style="margin-right:auto;color:#2581c5">•••</span></div>
+  <div class="content" style="padding:12px 10px">
+    <div class="photos-toolbar"><span>الألبومات</span><span>تحديد</span></div>
+    <div class="photos-title">الأخيرة</div>
+    <div class="photos-subtitle">١٠ صور وفيديوهات</div>
+    <div class="photos-grid">
+      <button type="button" onclick="openGalleryPhoto(0)" aria-label="فتح الصورة 1"><img src="gallery/gallery-01.jpeg" loading="lazy" alt="صورة من ألبوم الصور 1"></button>
+      <button type="button" onclick="openGalleryPhoto(1)" aria-label="فتح الصورة 2"><img src="gallery/gallery-02.jpeg" loading="lazy" alt="صورة من ألبوم الصور 2"></button>
+      <button type="button" onclick="openGalleryPhoto(2)" aria-label="فتح الصورة 3"><img src="gallery/gallery-03.jpeg" loading="lazy" alt="صورة من ألبوم الصور 3"></button>
+      <button type="button" onclick="openGalleryPhoto(3)" aria-label="فتح الصورة 4"><img src="gallery/gallery-04.jpeg" loading="lazy" alt="صورة من ألبوم الصور 4"></button>
+      <button type="button" onclick="openGalleryPhoto(4)" aria-label="فتح الصورة 5"><img src="gallery/gallery-05.jpeg" loading="lazy" alt="صورة من ألبوم الصور 5"></button>
+      <button type="button" onclick="openGalleryPhoto(5)" aria-label="فتح الصورة 6"><img src="gallery/gallery-06.jpeg" loading="lazy" alt="صورة من ألبوم الصور 6"></button>
+      <button type="button" onclick="openGalleryPhoto(6)" aria-label="فتح الصورة 7"><img src="gallery/gallery-07.jpeg" loading="lazy" alt="صورة من ألبوم الصور 7"></button>
+      <button type="button" onclick="openGalleryPhoto(7)" aria-label="فتح الصورة 8"><img src="gallery/gallery-08.jpeg" loading="lazy" alt="صورة من ألبوم الصور 8"></button>
+      <button type="button" onclick="openGalleryPhoto(8)" aria-label="فتح الصورة 9"><img src="gallery/gallery-09.jpeg" loading="lazy" alt="صورة من ألبوم الصور 9"></button>
+      <button type="button" onclick="openGalleryPhoto(9)" aria-label="فتح الصورة 10"><img src="gallery/gallery-10.jpeg" loading="lazy" alt="صورة من ألبوم الصور 10"></button>
+    </div>
+    <div class="photos-bottom"><span>🖼️ الصور</span><span>♡ لك</span><span>▦ ألبومات</span><span>⌕ بحث</span></div>
+  </div>
+</section>
+<div class="photo-viewer" id="photoViewer" onclick="closeGalleryPhoto()">
+  <button type="button" onclick="event.stopPropagation();closeGalleryPhoto()">×</button>
+  <div class="photo-count" id="photoCount"></div>
+  <img id="photoViewerImage" src="" alt="عرض الصورة" onclick="event.stopPropagation()">
+</div>
+
 <section id="calendar" class="view appview"><div class="apphead"><button class="back" onclick="show('home')">رجوع</button>التقويم</div><div class="content"><div class="doc"><h3>ديسمبر</h3><p>قريبًا... موعد نحتاج أن تستعدوا له ❄️</p><div class="warning">تفاصيل الموعد لم تُعلن بعد.</div></div></div></section>
+
+
+<section id="snapchat" class="view appview">
+  <div class="social-screen" style="background:#111">
+    <div class="snap-camera">
+      <div class="snap-top"><button onclick="toast('الفلاش')">⚡</button><b style="background:#ffeb00;color:#111;border-radius:14px;padding:5px 12px">👻</b><button onclick="toast('تبديل الكاميرا')">↻</button></div>
+      <div class="snap-side">
+        <button onclick="openSnapChats()">💬 المحادثات</button>
+        <button onclick="toast('الذكريات')">▣ الذكريات</button>
+        <button onclick="toast('الفلاتر')">✨ العدسات</button>
+      </div>
+      <button class="snap-shutter" onclick="toast('تم التقاط الصورة')"></button>
+      <div class="snap-bottom"><button onclick="openSnapChats()">👥</button><span style="font-size:11px">اضغطي لالتقاط صورة</span><button onclick="toast('الملف الشخصي')">👤</button></div>
+      <div class="snap-chat-panel" id="snapChatPanel">
+        <div class="apphead"><button class="back" onclick="closeSnapChats()">رجوع</button>المحادثات <span>＋</span></div>
+        <div class="content" style="padding:0">
+          <div class="snap-chat-row"><span class="avatar">ر</span><span><b>ريم</b><small>ههههه متى نطلع؟</small></span></div>
+          <div class="snap-chat-row"><span class="avatar">ن</span><span><b>نوف</b><small>أرسلت سنابة</small></span></div>
+          <div class="snap-chat-row"><span class="avatar">ل</span><span><b>لينا</b><small>تمام أشوفك بكرة 💗</small></span></div>
+          <div class="snap-chat-row"><span class="avatar">م</span><span><b>مها</b><small>😂😂</small></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="instagram" class="view appview">
+  <div class="social-screen">
+    <div class="ig-top"><span class="ig-brand">Instagram</span><span>♡　✉</span></div>
+    <div class="social-feed" style="padding:0">
+      <div class="ig-stories">
+        <div class="ig-story"><div class="ig-ring"><span>＋</span></div>قصتك</div>
+        <div class="ig-story"><div class="ig-ring"><span>ع</span></div>blueagate</div>
+        <div class="ig-story"><div class="ig-ring"><span>🏋️</span></div>تمارين</div>
+        <div class="ig-story"><div class="ig-ring"><span>🧘</span></div>Pilates</div>
+        <div class="ig-story"><div class="ig-ring"><span>💙</span></div>النادي</div>
+      </div>
+      <article class="ig-post">
+        <div class="ig-posthead"><span class="ig-mini-avatar">ع</span><b>blueagate_gym</b><span style="margin-right:auto">•••</span></div>
+        <div class="ig-image training">MOVE YOUR BODY<br><span style="font-size:12px;font-weight:normal">كل يوم فرصة أقوى 💪</span></div>
+        <div class="ig-actions"><span>♡</span><span>◯</span><span>➤</span><span style="margin-right:auto">♧</span></div>
+        <div class="ig-caption"><b>blueagate_gym</b>الاستمرارية تصنع الفرق. ابدئي بخطوة، وخلي الحركة جزء من يومك 💙<br>#رياضة #لياقة #نادي_العقيق_الأزرق</div>
+      </article>
+      <article class="ig-post">
+        <div class="ig-posthead"><span class="ig-mini-avatar">ع</span><b>blueagate_gym</b><span style="margin-right:auto">•••</span></div>
+        <div class="ig-image weights">STRONGER<br>EVERY DAY</div>
+        <div class="ig-actions"><span>♡</span><span>◯</span><span>➤</span><span style="margin-right:auto">♧</span></div>
+        <div class="ig-caption"><b>blueagate_gym</b>تمارين المقاومة تساعدك تبنين قوة وثقة بنفسك. اختاري الوزن المناسب وركزي على الأداء الصحيح 🏋️‍♀️</div>
+      </article>
+      <article class="ig-post">
+        <div class="ig-posthead"><span class="ig-mini-avatar">ع</span><b>blueagate_gym</b><span style="margin-right:auto">•••</span></div>
+        <div class="ig-image pilates">PILATES TIME<br>🧘‍♀️</div>
+        <div class="ig-actions"><span>♡</span><span>◯</span><span>➤</span><span style="margin-right:auto">♧</span></div>
+        <div class="ig-caption"><b>blueagate_gym</b>التوازن والمرونة والتركيز... حصص البيلاتس مساحة تهتمين فيها بنفسك.</div>
+      </article>
+    </div>
+    <div class="ig-nav"><span>⌂</span><span>⌕</span><span>＋</span><span>♡</span><span>◉</span></div>
+  </div>
+</section>
+
 <div class="notification" id="notification" role="button" tabindex="0" onclick="openNotification()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotification()}">
   <div class="notification-head"><span>🟢 WhatsApp</span><span>الآن</span></div>
   <b>كوتش رشا · قروب الدوام 💙</b>
   <p>بنات لقيتوا الجوال؟</p>
 </div>
-<div class="notification member-notification" id="memberNotification" role="button" tabindex="0" onclick="openMemberNotification()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberNotification()}" aria-hidden="true">
-  <div class="notification-head"><span>🟢 WhatsApp · رسالة جديدة</span><span>الآن</span></div>
-  <b>مها 🌸</b>
-  <p>مساء الخير، حابة أستفسر عن الفعاليات الشتوية القادمة بالنادي؟ ❄️</p>
+<div class="notification notes-notification" id="notesNotification" role="button" tabindex="0" onclick="openNotesNotification()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotesNotification()}" aria-hidden="true">
+  <div class="notification-head"><span>🟡 الملاحظات · تذكير</span><span>الآن</span></div>
+  <b>تذكير من الملاحظات</b>
+  <p>لا تنسون التنسيق مع الفريق قبل الإعلان 👀</p>
 </div>
-<div class="toast" id="toast"></div><div class="homebar" onclick="show('home')" title="الشاشة الرئيسية"></div>
+
+<div class="password-layer" id="passwordLayer" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+  <div class="password-card">
+    <div style="font-size:30px;margin-bottom:8px">🔒</div>
+    <h3 id="passwordTitle">إدخال رمز الدخول</h3>
+    <p>أدخلي رمز الدخول لفتح «الملف السري»</p>
+    <div class="passcode-wrap">
+      <div class="passcode-dots" id="passcodeDots" aria-label="أربع خانات للرمز">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="passcode-pad" id="passcodePad">
+        <button type="button" onclick="pressPasscode('1')">1<small></small></button>
+        <button type="button" onclick="pressPasscode('2')">2<small>ABC</small></button>
+        <button type="button" onclick="pressPasscode('3')">3<small>DEF</small></button>
+        <button type="button" onclick="pressPasscode('4')">4<small>GHI</small></button>
+        <button type="button" onclick="pressPasscode('5')">5<small>JKL</small></button>
+        <button type="button" onclick="pressPasscode('6')">6<small>MNO</small></button>
+        <button type="button" onclick="pressPasscode('7')">7<small>PQRS</small></button>
+        <button type="button" onclick="pressPasscode('8')">8<small>TUV</small></button>
+        <button type="button" onclick="pressPasscode('9')">9<small>WXYZ</small></button>
+        <span></span><button type="button" onclick="pressPasscode('0')">0</button>
+        <button type="button" onclick="deletePasscode()" style="background:transparent;font-size:12px">⌫</button>
+      </div>
+      <div class="passcode-bottom"><button type="button" onclick="closePassword()">إلغاء</button><span id="passcodeHint"></span></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div><div class="homebar onclick="show('home')" title="الشاشة الرئيسية"></div>
 </div></div><p style="text-align:center;color:#7893a7;font-size:11px;margin:12px 0">نموذج أولي قابل للتعديل · نادي العقيق الأزرق</p></main>
 <script>
 const views=[...document.querySelectorAll('.view')];
-function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));}
+function show(id){
+  views.forEach(v=>v.classList.toggle('active',v.id===id));
+  const bar=document.querySelector('.homebar');
+  if(bar) bar.style.background=(id==='home'||id==='lock')?'#fff':'#1c1c1e';
+}
 let notificationTimer;
 let notificationAudioContext;
 function prepareNotificationAudio(){
@@ -131,33 +382,68 @@ function openNotification(){
   }
   openChat('staff');
 }
-let memberNotificationTimer;
+
+let notesNotificationTimer;
 function openChat(id){
   show('chat-'+id);
   if(id==='staff'){
-    const memberNotice=document.getElementById('memberNotification');
-    memberNotice.classList.remove('show');
-    memberNotice.style.display='none';
-    memberNotice.setAttribute('aria-hidden','true');
-    clearTimeout(memberNotificationTimer);
-    // تظهر رسالة المشتركة بعد لحظات من فتح قروب الدوام، وكأنها وصلت أثناء القراءة.
-    memberNotificationTimer=window.setTimeout(()=>{
+    const noteNotice=document.getElementById('notesNotification');
+    noteNotice.classList.remove('show');
+    noteNotice.style.display='none';
+    noteNotice.setAttribute('aria-hidden','true');
+    clearTimeout(notesNotificationTimer);
+    // يظهر تذكير الملاحظات تلقائيًا بعد قراءة القروب، دون إشعار استفسار وسيط.
+    notesNotificationTimer=window.setTimeout(()=>{
       if(document.getElementById('chat-staff').classList.contains('active')){
-        memberNotice.style.display='block';
-        memberNotice.classList.add('show');
-        memberNotice.setAttribute('aria-hidden','false');
+        noteNotice.style.display='block';
+        noteNotice.classList.add('show');
+        noteNotice.setAttribute('aria-hidden','false');
         playNotificationSound();
       }
     },6500);
   }
 }
-function openMemberNotification(){
-  const memberNotice=document.getElementById('memberNotification');
-  memberNotice.classList.remove('show');
-  memberNotice.style.display='none';
-  memberNotice.setAttribute('aria-hidden','true');
-  clearTimeout(memberNotificationTimer);
-  openChat('members');
+function openNotesNotification(){
+  const noteNotice=document.getElementById('notesNotification');
+  noteNotice.classList.remove('show');
+  noteNotice.style.display='none';
+  noteNotice.setAttribute('aria-hidden','true');
+  show('notes');
+}
+function openSnapChats(){
+  document.getElementById('snapChatPanel').classList.add('open');
+}
+function closeSnapChats(){
+  document.getElementById('snapChatPanel').classList.remove('open');
+}
+
+let passcodeValue='';
+function renderPasscode(){
+  document.querySelectorAll('#passcodeDots i').forEach((dot,i)=>dot.classList.toggle('filled',i<passcodeValue.length));
+}
+function openPassword(){
+  passcodeValue='';
+  renderPasscode();
+  document.getElementById('passcodeHint').textContent='';
+  document.getElementById('passwordLayer').classList.add('show');
+}
+function closePassword(){
+  document.getElementById('passwordLayer').classList.remove('show');
+  passcodeValue='';
+  renderPasscode();
+}
+function pressPasscode(digit){
+  if(passcodeValue.length>=4) return;
+  passcodeValue+=digit;
+  renderPasscode();
+  if(passcodeValue.length===4){
+    // أي أربعة أرقام تفتح الملف، كما في السيناريو المتفق عليه.
+    setTimeout(()=>{closePassword();openDoc('secret');},180);
+  }
+}
+function deletePasscode(){
+  passcodeValue=passcodeValue.slice(0,-1);
+  renderPasscode();
 }
 function openDoc(kind){
  const titles={november:'خطة تسويق شهر نوفمبر',tasks:'جدول مهام المدربات',offers:'عروض النادي',secret:'الملف السري'};
@@ -174,4 +460,27 @@ function toast(t){let el=document.getElementById('toast');el.textContent=t;el.st
 const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];let expr='';
 document.getElementById('calcgrid').innerHTML=keys.map(k=>`<button class="${'÷×−+'.includes(k)?'op':''}" onclick="calc('${k}')">${k}</button>`).join('');
 function calc(k){let d=document.getElementById('display');if(k==='='){try{let safe=expr.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');d.textContent=Function('return '+safe)()}catch(e){d.textContent='خطأ'}expr=''}else{expr+=({'×':'*','÷':'/','−':'-'}[k]||k);d.textContent=expr}}
+
+const galleryPhotoFiles = [
+'gallery/gallery-01.jpeg',
+'gallery/gallery-02.jpeg',
+'gallery/gallery-03.jpeg',
+'gallery/gallery-04.jpeg',
+'gallery/gallery-05.jpeg',
+'gallery/gallery-06.jpeg',
+'gallery/gallery-07.jpeg',
+'gallery/gallery-08.jpeg',
+'gallery/gallery-09.jpeg',
+'gallery/gallery-10.jpeg'
+];
+function openGalleryPhoto(index){
+  const viewer=document.getElementById('photoViewer');
+  document.getElementById('photoViewerImage').src=galleryPhotoFiles[index];
+  document.getElementById('photoCount').textContent=(index+1)+' من '+galleryPhotoFiles.length;
+  viewer.classList.add('open');
+}
+function closeGalleryPhoto(){
+  document.getElementById('photoViewer').classList.remove('open');
+}
+
 </script></body></html>

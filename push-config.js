@@ -1,0 +1,2 @@
+// ضعي المفتاح العام Web Push certificate من Firebase Console هنا قبل تشغيل الإشعارات.
+const BLUE_AGATE_VAPID_KEY = "BDQxJZ1ADXFGlveEGMGuw9tWY9AE6AVjGjWkNf4_iGwX8jVXyrV5BFuYViO7Nx0slX_vXGOWv4AoF_-lYwq5WcQ";

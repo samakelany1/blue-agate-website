@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#082b4e"><link rel="stylesheet" href="events.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Blue Agate - لوحة تحكم النادي">
@@ -40,6 +41,7 @@
     </section>
 
     <section id="admin-panel" hidden>
+      <section id="events-admin" class="admin-card events-panel"><h2>الفعاليات والإشعارات</h2><form id="event-form"><input name="title" placeholder="اسم الفعالية" required><textarea name="description" placeholder="تفاصيل الفعالية"></textarea><input name="image" type="url" placeholder="رابط صورة الفعالية (اختياري)"><label>موعد الفعالية<input name="start" type="datetime-local" required></label><input name="location" placeholder="المكان"><button type="submit">نشر الفعالية</button></form><p id="event-admin-status"></p><div id="admin-events-list"></div><hr><h3>إرسال إشعار يدوي</h3><form id="push-form"><input name="title" placeholder="عنوان الإشعار" required><textarea name="body" placeholder="نص الإشعار" required></textarea><input name="uids" placeholder="معرّفات المشتركات مفصولة بفاصلة، أو اتركيها للجميع"><button type="submit">إرسال الإشعار</button></form><p id="push-admin-status"></p></section>
       <div class="dashboard-head">
         <div>
           <p class="eyebrow">BLUE AGATE • DASHBOARD</p>
@@ -443,5 +445,6 @@
   <script src="requests-admin.js?v=20261105-link1"></script>
   <script src="content-admin.js?v=20261108-1"></script>\n  <script src="admin-enhancements.js?v=20261110-1"></script>
   <script src="operations-admin.js?v=20261201-2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js"></script><script src="push-config.js"></script><script src="events.js"></script>
 </body>
 </html>

@@ -293,5 +293,25 @@ service cloud.firestore {
     match /operationSettings/{settingId} { allow read: if isAdmin() || activeTrainer(); allow write: if isAdmin(); }
     match /operationEvaluations/{evaluationId} { allow read, write: if isAdmin(); }
 
+
+    match /clubEvents/{eventId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+      match /registrations/{uid} {
+        allow read: if isAdmin() || isOwner(uid);
+        allow create: if isOwner(uid) && exists(/databases/$(database)/documents/clubEvents/$(eventId)) && get(/databases/$(database)/documents/clubEvents/$(eventId)).data.startAt > request.time && request.resource.data.keys().hasOnly(['uid','createdAt']) && request.resource.data.uid == uid && request.resource.data.createdAt == request.time;
+        allow delete: if isAdmin() || (isOwner(uid) && get(/databases/$(database)/documents/clubEvents/$(eventId)).data.startAt > request.time);
+        allow update: if false;
+      }
+    }
+    match /pushTokens/{tokenId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','token','updatedAt']) && request.resource.data.token is string && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /pushQueue/{queueId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['title','body','uids','createdAt','status']) && request.resource.data.title is string && request.resource.data.body is string && request.resource.data.uids is list && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+    }
   }
 }

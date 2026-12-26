@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#082b4e"><link rel="stylesheet" href="events.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="نادي العقيق الأزرق للسيدات - المواعيد والاشتراكات والخدمات وبوابة العضوات">
@@ -124,6 +125,7 @@
       </div>
     </section>
 
+    <section id="member-events" class="events-panel"><h2>فعاليات النادي</h2><button id="enable-push" type="button">تفعيل الإشعارات</button><p id="push-status"></p><div id="events-list">سجّلي الدخول لعرض الفعاليات.</div></section>
     <section class="menu-grid" aria-label="أقسام الموقع">
       <button class="menu-card featured" data-page="schedule">
         <span class="icon">📅</span><span class="card-title">جدول الكلاسات</span>
@@ -340,5 +342,6 @@
   <script src="app-layout.js"></script>
   <script src="requests-member.js?v=20261122-extra-cycle-accounting1"></script>
   <script src="requests-navigation.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js"></script><script src="push-config.js"></script><script src="events.js"></script>
 </body>
 </html>

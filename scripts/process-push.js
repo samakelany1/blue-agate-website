@@ -4,6 +4,9 @@ const creds = JSON.parse(
   process.env.FIREBASE_SERVICE_ACCOUNT_JSON
 );
 
+// طباعة إيميل حساب الخدمة فقط
+console.log('Service account:', creds.client_email);
+
 admin.initializeApp({
   credential: admin.credential.cert(creds)
 });
@@ -43,19 +46,12 @@ async function recipients(q) {
     snap = await db.collection('members').get();
   }
 
-  const docs = snap.docs.filter(
-    d =>
-      d.data().archived !== true &&
-      (
-        q.audience !== 'active' ||
-        active(d.data())
-      )
+  const docs = snap.docs.filter(d =>
+    d.data().archived !== true &&
+    (q.audience !== 'active' || active(d.data()))
   );
 
-  if (
-    q.audience === 'single' &&
-    docs.length !== 1
-  ) {
+  if (q.audience === 'single' && docs.length !== 1) {
     throw Error('Email not found or ambiguous');
   }
 
@@ -67,54 +63,32 @@ async function send(title, body, uids) {
     return {
       success: 0,
       failure: 0,
-      devices: 0,
-      errors: []
+      devices: 0
     };
   }
 
-  const tokens = await db
-    .collection('pushTokens')
-    .get();
+  const tokens = await db.collection('pushTokens').get();
 
-  const docs = tokens.docs.filter(
-    d => uids.includes(d.data().uid)
+  const docs = tokens.docs.filter(d =>
+    uids.includes(d.data().uid)
   );
 
   let success = 0;
   let failure = 0;
-  const errors = [];
 
   for (let i = 0; i < docs.length; i += 500) {
     const chunk = docs.slice(i, i + 500);
 
-    const r = await admin
-      .messaging()
-      .sendEachForMulticast({
-        tokens: chunk.map(d => d.data().token),
-        data: {
-          title: String(title || ''),
-          body: String(body || '')
-        }
-      });
+    const r = await admin.messaging().sendEachForMulticast({
+      tokens: chunk.map(d => d.data().token),
+      data: {
+        title,
+        body
+      }
+    });
 
     success += r.successCount;
     failure += r.failureCount;
-
-    for (const response of r.responses) {
-      if (!response.success) {
-        errors.push({
-          code: response.error?.code || 'unknown',
-          message:
-            response.error?.message || 'No message'
-        });
-
-        console.error(
-          'FCM ERROR:',
-          response.error?.code,
-          response.error?.message
-        );
-      }
-    }
 
     await Promise.all(
       r.responses.map((v, j) =>
@@ -132,8 +106,7 @@ async function send(title, body, uids) {
   return {
     success,
     failure,
-    devices: docs.length,
-    errors
+    devices: docs.length
   };
 }
 
@@ -166,14 +139,12 @@ async function claim(id, title, body, uids) {
         sentAt: stamp()
       });
 
-      console.log(id, JSON.stringify(result));
     } catch (e) {
       await ref.update({
         status: 'failed',
         error: String(e)
       });
 
-      console.error(id, e);
       throw e;
     }
   }
@@ -186,24 +157,22 @@ async function claim(id, title, body, uids) {
     .get();
 
   for (const d of q.docs) {
-    const claimed = await db.runTransaction(
-      async t => {
-        const x = await t.get(d.ref);
+    const claimed = await db.runTransaction(async t => {
+      const x = await t.get(d.ref);
 
-        if (
-          !x.exists ||
-          x.data().status !== 'pending'
-        ) {
-          return false;
-        }
-
-        t.update(d.ref, {
-          status: 'processing'
-        });
-
-        return true;
+      if (
+        !x.exists ||
+        x.data().status !== 'pending'
+      ) {
+        return false;
       }
-    );
+
+      t.update(d.ref, {
+        status: 'processing'
+      });
+
+      return true;
+    });
 
     if (!claimed) continue;
 
@@ -224,10 +193,8 @@ async function claim(id, title, body, uids) {
         sentAt: stamp()
       });
 
-      console.log(
-        d.id,
-        JSON.stringify(result)
-      );
+      console.log(d.id, result);
+
     } catch (e) {
       await d.ref.update({
         status: 'failed',
@@ -235,12 +202,9 @@ async function claim(id, title, body, uids) {
       });
 
       console.error(d.id, e);
-
       process.exitCode = 1;
     }
   }
-
-  // تذكير الفعاليات قبل 24 ساعة
 
   const end = new Date(
     now.getTime() + 86400000
@@ -265,8 +229,6 @@ async function claim(id, title, body, uids) {
     );
   }
 
-  // تذكير انتهاء الاشتراك
-
   const members = await db
     .collection('members')
     .where('endDate', '>', now)
@@ -279,11 +241,15 @@ async function claim(id, title, body, uids) {
         m.id +
         '_' +
         m.data().endDate.toMillis(),
+
       'اشتراكك قريب من الانتهاء',
+
       'باقي أقل من 24 ساعة على انتهاء اشتراكك.',
+
       [m.id]
     );
   }
+
 })().catch(e => {
   console.error(e);
   process.exitCode = 1;

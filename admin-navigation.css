@@ -1,0 +1,30 @@
+
+/* لوحة إدارة النادي — تنظيم الوظائف بدون تغيير منطق البيانات */
+#admin-panel:not([hidden]){display:block}
+.admin-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.admin-nav{position:sticky;top:16px;background:#fff;border:1px solid #dce6e9;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.admin-nav-title{font-size:12px;color:#647b88;padding:10px;font-weight:700}
+.admin-nav button,.admin-shortcut{border:0;background:transparent;color:#17374b;padding:13px 12px;text-align:right;border-radius:10px;cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center}
+.admin-nav button:hover,.admin-shortcut:hover{background:#eef7f8}
+.admin-nav button[aria-current=page]{background:#103b53;color:#fff}
+.admin-workspace{min-width:0}
+.admin-workspace>.admin-view-hidden{display:none!important}
+.admin-workspace .admin-card{box-shadow:none;border-color:#e1e9ec;border-radius:16px}
+.admin-workspace .dashboard-head{margin:0 0 20px;padding:22px;background:#eaf5f6;border-radius:16px}
+.admin-workspace .dashboard-head h1{font-size:25px;margin:8px 0}
+.admin-workspace .dashboard-head p{margin:5px 0}
+.admin-overview{margin-top:22px}
+.admin-overview h2{font-size:19px;margin-bottom:14px}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-shortcut{background:#fff;border:1px solid #dce6e9;padding:18px;display:block}
+.admin-shortcut small{display:block;color:#607784;font-weight:400;margin-top:6px}
+.admin-nav-toggle{display:none}
+@media(max-width:800px){
+ .admin-shell{display:block}
+ .admin-nav{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;white-space:nowrap;border-radius:0;margin:0 -4% 16px;padding:8px;scrollbar-width:thin}
+ .admin-nav-title{display:none}
+ .admin-nav button{flex:none;padding:11px}
+ .admin-shortcuts{grid-template-columns:1fr}
+ .admin-workspace .dashboard-head{padding:17px}
+ .admin-workspace .dashboard-head h1{font-size:21px}
+}

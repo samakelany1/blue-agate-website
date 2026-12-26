@@ -306,12 +306,12 @@ service cloud.firestore {
     }
     match /pushTokens/{tokenId} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','token','updatedAt']) && request.resource.data.token is string && request.resource.data.updatedAt == request.time;
+      allow create, update: if signedIn() && tokenId.matches(request.auth.uid + '_[a-f0-9]{64}') && (!exists(/databases/$(database)/documents/pushTokens/$(tokenId)) || resource.data.uid == request.auth.uid) && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','token','updatedAt']) && request.resource.data.token is string && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     match /pushQueue/{queueId} {
       allow read, update, delete: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['title','body','uids','createdAt','status']) && request.resource.data.title is string && request.resource.data.body is string && request.resource.data.uids is list && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['title','body','uids','audience','email','createdAt','status']) && request.resource.data.title is string && request.resource.data.body is string && request.resource.data.uids is list && (!('audience' in request.resource.data) || (request.resource.data.audience in ['single','all','active'] && request.resource.data.email is string && (request.resource.data.audience != 'single' || request.resource.data.email.size() > 0))) && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
     }
   }
 }

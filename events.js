@@ -239,6 +239,9 @@
     }
 
     try {
+      if (!window.isSecureContext || typeof firebase.messaging !== 'function' || !(await firebase.messaging.isSupported())) {
+        throw Error('الإشعارات غير مدعومة في هذا المتصفح. في الآيفون ثبّتي الموقع وافتحيه من الشاشة الرئيسية.');
+      }
       if (
         (await Notification.requestPermission()) !== 'granted'
       ) {
@@ -246,7 +249,7 @@
       }
 
       const sw = await navigator.serviceWorker.register(
-        './firebase-messaging-sw.js'
+        '/firebase-messaging-sw.js', {scope: '/', updateViaCache: 'none'}
       );
 
       const token = await firebase.messaging().getToken({
@@ -548,18 +551,6 @@
 
       console.error(error);
       return;
-    }
-
-    // تسجيل Service Worker بعد التأكد من تهيئة التطبيق.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('./firebase-messaging-sw.js')
-        .catch(error => {
-          console.warn(
-            'Service Worker registration:',
-            error
-          );
-        });
     }
 
     firebase.auth().onAuthStateChanged(async u => {

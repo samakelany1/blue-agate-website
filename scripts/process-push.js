@@ -13,8 +13,9 @@ async function recipients(q){
  return docs.map(d=>d.id);
 }
 async function send(title,body,uids){
+ if (!Array.isArray(uids) || !uids.length) return {success:0,failure:0,devices:0};
  const tokens=await db.collection('pushTokens').get();
- const docs=tokens.docs.filter(d=>!uids.length||uids.includes(d.data().uid));
+ const docs=tokens.docs.filter(d=>uids.includes(d.data().uid));
  let success=0,failure=0;
  for(let i=0;i<docs.length;i+=500){
   const chunk=docs.slice(i,i+500);
@@ -39,7 +40,7 @@ async function claim(id,title,body,uids){
  }
  const end=new Date(now.getTime()+86400000);
  const events=await db.collection('clubEvents').where('startAt','>',now).where('startAt','<=',end).get();
- for(const e of events.docs){const regs=await e.ref.collection('registrations').get();await claim('event_'+e.id,'تذكير بفعالية '+e.data().title,'فعاليتك خلال أقل من 24 ساعة',regs.docs.map(d=>d.id).length?regs.docs.map(d=>d.id):['__none__']);}
+ for(const e of events.docs){const regs=await e.ref.collection('registrations').get();await claim('event_'+e.id,'تذكير بفعالية '+e.data().title,'فعاليتك خلال أقل من 24 ساعة',regs.docs.map(d=>d.id));}
  const members=await db.collection('members').where('endDate','>',now).where('endDate','<=',end).get();
  for(const m of members.docs)await claim('subscription_'+m.id+'_'+m.data().endDate.toMillis(),'اشتراكك قريب من الانتهاء','باقي أقل من 24 ساعة على انتهاء اشتراكك.',[m.id]);
 })().catch(e=>{console.error(e);process.exitCode=1});

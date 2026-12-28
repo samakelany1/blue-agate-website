@@ -67,11 +67,13 @@ async function send(title, body, uids) {
     };
   }
 
-  const tokens = await db.collection('pushTokens').get();
-
-  const docs = tokens.docs.filter(d =>
-    uids.includes(d.data().uid)
-  );
+  // Firestore supports up to 30 values in an in query. Keep a margin.
+  const docs = [];
+  const uniqueUids = [...new Set(uids)];
+  for (let i = 0; i < uniqueUids.length; i += 30) {
+    const snap = await db.collection('pushTokens').where('uid', 'in', uniqueUids.slice(i, i + 30)).get();
+    docs.push(...snap.docs);
+  }
 
   let success = 0;
   let failure = 0;

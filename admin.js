@@ -622,6 +622,7 @@ async function loadAdminMeasurements(uid) {
 // Global admin streak log: reads the existing per-member attendance subcollections.
 // Streak is motivational only and is never used by subscription/absence calculations.
 let globalStreakRecords = [];
+let globalStreakLoadId = 0;
 function renderGlobalStreakLog() {
   const list = document.getElementById("global-streak-log-list");
   if (!list) return;
@@ -648,7 +649,11 @@ async function loadGlobalStreakLog() {
   const list = document.getElementById("global-streak-log-list");
   const message = document.getElementById("global-streak-log-message");
   if (!list) return;
-  list.innerHTML = '<div class="mini-empty">جاري تحميل جميع تسجيلات الستريك...</div>';
+  const loadId = ++globalStreakLoadId;
+  const date = document.getElementById("global-streak-date").value;
+  const allDates = document.getElementById("global-streak-all-dates").checked;
+  if (!allDates && !date) { globalStreakRecords = []; renderGlobalStreakLog(); return; }
+  list.innerHTML = '<div class="mini-empty">جاري تحميل تسجيلات الستريك...</div>';
   if (message) message.hidden = true;
   try {
     // Load each member's existing subcollection; avoids requiring a new collectionGroup rule/index.
@@ -658,7 +663,9 @@ async function loadGlobalStreakLog() {
     const records = [];
     for (const batch of batches) {
       const results = await Promise.all(batch.map(async member => {
-        const snap = await firebase.firestore().collection("members").doc(member.uid).collection("attendance").get();
+        let query = firebase.firestore().collection("members").doc(member.uid).collection("attendance");
+        if (!allDates && date) query = query.where("dateKey", "==", date);
+        const snap = await query.get();
         return snap.docs.map(doc => {
           const data = doc.data();
           const ts = data.timestamp && typeof data.timestamp.toMillis === "function" ? data.timestamp.toMillis() : (data.timestamp ? new Date(data.timestamp).getTime() : 0);
@@ -667,9 +674,11 @@ async function loadGlobalStreakLog() {
       }));
       results.forEach(items => records.push(...items));
     }
+    if (loadId !== globalStreakLoadId) return;
     globalStreakRecords = records;
     renderGlobalStreakLog();
   } catch (error) {
+    if (loadId !== globalStreakLoadId) return;
     console.error("Global streak log load error:", error);
     list.innerHTML = '<div class="mini-empty">تعذر تحميل سجل الستريك. تحققي من صلاحيات قراءة سجلات الستريك للمشرف.</div>';
     if (message) { message.textContent = error && error.code ? `رمز الخطأ: ${error.code}` : "حدث خطأ أثناء تحميل السجل."; message.className = "admin-message error"; message.hidden = false; }
@@ -840,7 +849,7 @@ function showAdminPanel() {
   document.getElementById("admin-login-section").hidden = true;
   document.getElementById("admin-panel").hidden = false;
   document.getElementById("admin-logout").hidden = false;
-  loadMembers().then(loadGlobalStreakLog);
+  loadMembers();
   loadTrainers();
   loadClubClosures();
 }
@@ -927,9 +936,9 @@ async function initAdmin() {
   document.getElementById("refresh-members").addEventListener("click", loadMembers);
   const streakDate = document.getElementById("global-streak-date");
   if (streakDate) streakDate.value = todayInputDate();
-  document.getElementById("refresh-global-streak-log").addEventListener("click", async () => { await loadMembers(); await loadGlobalStreakLog(); });
-  document.getElementById("global-streak-date").addEventListener("change", renderGlobalStreakLog);
-  document.getElementById("global-streak-all-dates").addEventListener("change", renderGlobalStreakLog);
+  document.getElementById("refresh-global-streak-log").addEventListener("click", async () => { await loadGlobalStreakLog(); });
+  document.getElementById("global-streak-date").addEventListener("change", loadGlobalStreakLog);
+  document.getElementById("global-streak-all-dates").addEventListener("change", loadGlobalStreakLog);
   document.getElementById("global-streak-search").addEventListener("input", renderGlobalStreakLog);
   document.getElementById("member-form").addEventListener("submit", saveMember);
   document.getElementById("measurement-form").addEventListener("submit", saveMemberMeasurement);

@@ -104,8 +104,8 @@
              <button class="approve-request-btn" type="button" data-review="${escapeHtml(r.id)}">موافقة</button>
              <button class="reject-request-btn" type="button" data-review="${escapeHtml(r.id)}">رفض</button>
            </div>
-           <label class="request-note-label">ملاحظة (اختياري)</label>
-           <input class="request-review-input" data-note="${escapeHtml(r.id)}" placeholder="سبب الرفض أو ملاحظة للعضوة">`
+           <label class="request-note-label">تعليق الإدارة (اختياري)</label>
+           <input class="request-review-input" data-note="${escapeHtml(r.id)}" maxlength="300" placeholder="اكتبي تعليقًا للمشتركة إن رغبتِ">`
         : `<span class="request-status status-${escapeHtml(r.status)}">${statusLabel(r.status)}</span>
            ${r.reviewNote ? `<p class="request-review-note">الملاحظة: ${escapeHtml(r.reviewNote)}</p>` : ""}`;
       return `<article class="admin-request-item">
@@ -143,7 +143,10 @@
       const db = firebase.firestore();
       const memberRef = db.collection("members").doc(request.uid);
       await db.runTransaction(async tx => {
-        const [freshRequest, memberSnap] = await Promise.all([tx.get(request.ref), tx.get(memberRef)]);
+        const pushRef = db.collection("pushQueue").doc(`absence-review-${request.uid}-${id}`);
+        const [freshRequest, memberSnap, pushSnap] = await Promise.all([
+          tx.get(request.ref), tx.get(memberRef), tx.get(pushRef)
+        ]);
         if (!freshRequest.exists || (freshRequest.data().status || "pending") !== "pending") {
           throw new Error("REQUEST_ALREADY_REVIEWED");
         }
@@ -220,8 +223,25 @@
           update.extraAbsenceDaysUsed = extraAbsenceDaysUsed;
         }
         tx.update(request.ref, update);
+
+        // Queue the decision notification in the same transaction as the review.
+        // This prevents a notification from being queued unless the decision is saved,
+        // and the deterministic document ID prevents duplicate notifications.
+        if (!pushSnap.exists) {
+          const decisionTitle = status === "approved" ? "تمت الموافقة على طلب غيابك" : "تم رفض طلب غيابك";
+          const dateText = dateLabel(requestData.dateKey);
+          const decisionText = status === "approved" ? "تمت الموافقة على طلب غيابك" : "نعتذر، تم رفض طلب غيابك";
+          const notificationBody = `${decisionText} بتاريخ ${dateText}.${reviewNote ? ` تعليق الإدارة: ${reviewNote}` : ""}`;
+          tx.set(pushRef, {
+            title: decisionTitle,
+            body: notificationBody,
+            uids: [request.uid],
+            status: "pending",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
       });
-      showMessage(status === "approved" ? "تمت الموافقة. إذا توفر رصيد تعويضي، خُصم منه اليوم ومُدد تاريخ نهاية الاشتراك يومًا واحدًا. وإذا نفد الرصيد، يُحتسب اليوم من مدة الاشتراك. لن يتكرر الاحتساب في المعالجة اليومية." : "تم رفض الطلب؛ وسيُخصم اليوم من أيام الاشتراك عند المعالجة اليومية.", "success");
+      showMessage(status === "approved" ? "تمت الموافقة وإضافة إشعار للمشتركة. إذا توفر رصيد تعويضي، خُصم منه اليوم ومُدد تاريخ نهاية الاشتراك يومًا واحدًا. وإذا نفد الرصيد، يُحتسب اليوم من مدة الاشتراك." : "تم رفض الطلب وإضافة إشعار للمشتركة.", "success");
       await loadRequests();
     } catch (error) {
       console.error("Review absence request error:", error);
